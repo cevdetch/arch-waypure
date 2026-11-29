@@ -1,0 +1,25 @@
+pkgbase = qt6-imageformats-waypure
+	pkgdesc = Plugins for additional image formats: TIFF, MNG, TGA, WBMP
+	pkgver = 6.12.1
+	pkgrel = 1
+	url = https://github.com/qt/qtimageformats
+	arch = x86_64
+	groups = qt6
+	license = GPL-3.0-only
+	license = LGPL-3.0-only
+	license = LicenseRef-Qt-Commercial
+	makedepends = cmake
+	makedepends = ninja
+	depends = glibc
+	depends = libmng
+	depends = libtiff
+	depends = libstdc++
+	depends = libwebp
+	depends = qt6-base
+	provides = qt6-imageformats
+	conflicts = qt6-imageformats
+	replaces = qt6-imageformats
+	source = qtimageformats-6.12.1.tar.gz::https://github.com/qt/qtimageformats/archive/refs/tags/v6.12.1.tar.gz
+	sha256sums = bc041157458b4e34428bac6ad52feffd3b3e6d968ceaf64479174ae3cac66018
+
+pkgname = qt6-imageformats-waypure

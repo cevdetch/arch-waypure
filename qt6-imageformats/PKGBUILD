@@ -1,0 +1,61 @@
+# Maintainer: cevdetch (https://github.com/cevdetch)
+# Contributor: cevdetch
+
+_pkgname=qt6-imageformats
+pkgname=${_pkgname}-waypure
+pkgver=6.12.1
+pkgrel=1
+pkgdesc="Plugins for additional image formats: TIFF, MNG, TGA, WBMP"
+arch=('x86_64')
+url="https://github.com/qt/qtimageformats"
+license=(
+  'GPL-3.0-only'
+  'LGPL-3.0-only'
+  'LicenseRef-Qt-Commercial'
+)
+groups=('qt6')
+depends=(
+  glibc
+  # jasper
+  libmng
+  libtiff
+  libstdc++
+  libwebp
+  qt6-base
+)
+makedepends=('cmake' 'ninja')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+replaces=("${_pkgname}")
+source=("qtimageformats-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('bc041157458b4e34428bac6ad52feffd3b3e6d968ceaf64479174ae3cac66018')
+
+build() {
+  local _cmake_options=(
+    -B build -G Ninja
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+
+    -DCMAKE_MESSAGE_LOG_LEVEL=STATUS
+    # Build and library choices
+    # -DINPUT_tiff=undefined #
+    # -DINPUT_webp=undefined #
+
+    # Features
+    -DFEATURE_jasper=OFF # JasPer; auto depends on QT_FEATURE_imageformatplugin AND WrapJasper_FOUND
+    -DFEATURE_mng=ON # MNG; auto depends on Libmng_FOUND
+    -DFEATURE_tiff=ON # TIFF; auto depends on QT_FEATURE_imageformatplugin
+    -DFEATURE_system_tiff=ON # Using system libtiff; auto depends on QT_FEATURE_tiff AND TIFF_FOUND
+    -DFEATURE_webp=ON # WEBP; auto depends on QT_FEATURE_imageformatplugin
+    -DFEATURE_system_webp=ON # Using system libwebp; auto depends on QT_FEATURE_webp AND WrapWebP_FOUND
+  )
+
+  cmake -S "qtimageformats-$pkgver" "${_cmake_options[@]}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+
+  install -Dm644 "qtimageformats-${pkgver}/LICENSES/"* -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
