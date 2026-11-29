@@ -1,6 +1,6 @@
 pkgbase = gtk4-waypure
 	pkgdesc = GObject-based multi-platform GUI toolkit
-	pkgver = 4.24.1
+	pkgver = 4.24.2
 	pkgrel = 1
 	epoch = 1
 	url = https://gitlab.gnome.org/GNOME/gtk
@@ -47,12 +47,14 @@ pkgbase = gtk4-waypure
 	depends = vulkan-icd-loader
 	depends = wayland
 	depends = xdg-desktop-portal-gtk
-	source = https://gitlab.gnome.org/GNOME/gtk/-/archive/4.24.1/gtk-4.24.1.tar.gz
+	source = https://gitlab.gnome.org/GNOME/gtk/-/archive/4.24.2/gtk-4.24.2.tar.gz
+	source = gtk-gstsink-wayland-only.patch
 	source = gtk-update-icon-cache.hook
 	source = gtk-update-icon-cache.script
 	source = gtk4-querymodules.hook
 	source = gtk4-querymodules.script
-	sha256sums = 6b03cc3eac17e6d7b252c7ac96559e58aa7c990874ca47da696d81d0add7521d
+	sha256sums = b324e6fd6dc188f38b1c04d27ac7fe4183f033e1bdc39c465d916d696a7927c2
+	sha256sums = 0740614e4ae66c243452c3d328036ef597631fac4cfdebb14ed21bb611bffcec
 	sha256sums = 2d435e3bec8b79b533f00f6d04decb1d7c299c6e89b5b175f20be0459f003fe8
 	sha256sums = f1d3a0dbfd82f7339301abecdbe5f024337919b48bd0e09296bb0e79863b2541
 	sha256sums = a5074ffc057a3041a4f851b4b4674cfc21f3cb9cc90c5414c3e91816a5d205e9
@@ -60,7 +62,7 @@ pkgbase = gtk4-waypure
 
 pkgname = gtk4-waypure
 	optdepends = evince: Default print preview command
-	provides = gtk4=1:4.24.1
+	provides = gtk4=1:4.24.2
 	provides = libgtk-4.so
 	conflicts = gtk4
 	replaces = gtk4
@@ -73,6 +75,6 @@ pkgname = gtk-update-icon-cache-waypure
 	depends = glibc
 	depends = hicolor-icon-theme
 	depends = librsvg
-	provides = gtk-update-icon-cache=1:4.24.1
+	provides = gtk-update-icon-cache=1:4.24.2
 	conflicts = gtk-update-icon-cache
 	replaces = gtk-update-icon-cache
