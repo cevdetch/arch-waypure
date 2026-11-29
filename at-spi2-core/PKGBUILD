@@ -3,7 +3,7 @@
 
 _pkgname=at-spi2-core
 pkgname=${_pkgname}-waypure
-pkgver=2.62.1
+pkgver=2.62.2
 pkgrel=1
 pkgdesc="Protocol definitions and daemon for D-Bus at-spi"
 arch=('x86_64')
@@ -15,7 +15,7 @@ provides=("${_pkgname}=${pkgver}" "at-spi2-atk=${pkgver}-${pkgrel}" "atk=${pkgve
 conflicts=("${_pkgname}")
 replaces=("${_pkgname}")
 source=("$url/-/archive/$pkgver/at-spi2-core-$pkgver.tar.gz")
-sha256sums=('54ac3f44ce3b053b0778e0e6c15357f8c8ff293dad84e1a67d793e02d9f4f4ef')
+sha256sums=('e395f82e91bce3d928b7e8ac6dc595426263a8f42d17700b25712574be43b523')
 
 build() {
   local _meson_options=(

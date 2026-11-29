@@ -1,6 +1,6 @@
 pkgbase = at-spi2-core-waypure
 	pkgdesc = Protocol definitions and daemon for D-Bus at-spi
-	pkgver = 2.62.1
+	pkgver = 2.62.2
 	pkgrel = 1
 	url = https://gitlab.gnome.org/GNOME/at-spi2-core
 	arch = x86_64
@@ -14,15 +14,15 @@ pkgbase = at-spi2-core-waypure
 	depends = glibc
 	depends = libgcc
 	depends = systemd-libs
-	provides = at-spi2-core=2.62.1
-	provides = at-spi2-atk=2.62.1-1
-	provides = atk=2.62.1-1
+	provides = at-spi2-core=2.62.2
+	provides = at-spi2-atk=2.62.2-1
+	provides = atk=2.62.2-1
 	provides = libatk-1.0.so
 	provides = libatk-bridge-2.0.so
 	provides = libatspi.so
 	conflicts = at-spi2-core
 	replaces = at-spi2-core
-	source = https://gitlab.gnome.org/GNOME/at-spi2-core/-/archive/2.62.1/at-spi2-core-2.62.1.tar.gz
-	sha256sums = 54ac3f44ce3b053b0778e0e6c15357f8c8ff293dad84e1a67d793e02d9f4f4ef
+	source = https://gitlab.gnome.org/GNOME/at-spi2-core/-/archive/2.62.2/at-spi2-core-2.62.2.tar.gz
+	sha256sums = e395f82e91bce3d928b7e8ac6dc595426263a8f42d17700b25712574be43b523
 
 pkgname = at-spi2-core-waypure
