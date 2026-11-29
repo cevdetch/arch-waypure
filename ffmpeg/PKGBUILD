@@ -330,6 +330,10 @@ build() {
 }
 
 check() {
+  # fate-source shells out to git; stop it from discovering the enclosing
+  # packaging repo (a clean chroot has none) and diffing against the wrong tree.
+  export GIT_CEILING_DIRECTORIES="${srcdir}"
+
   local _libraries=("${srcdir}/FFmpeg-n${pkgver}"/lib{avcodec,avdevice,avfilter,avformat,avutil,swresample,swscale})
   local _library_path
   printf -v _library_path '%s:' "${_libraries[@]}"
