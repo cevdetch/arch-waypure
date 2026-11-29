@@ -3,7 +3,7 @@
 
 _pkgname=qt6-base
 pkgname=${_pkgname}-waypure
-pkgver=6.12.0
+pkgver=6.12.1
 pkgrel=1
 pkgdesc="A cross-platform application and UI framework"
 arch=('x86_64')
@@ -72,20 +72,14 @@ provides=("${_pkgname}=${pkgver}")
 conflicts=("${_pkgname}")
 source=("qtbase-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
         'qt6-base-cflags.patch'
-        'qt6-base-nostrip.patch'
-        'qt6-base-md4c.patch'
-        'qt6-base-tab-scroll.patch')
-sha256sums=('dff6570582c272cbe744d2e460700318262af505460f4215276459970ae31b46'
+        'qt6-base-nostrip.patch')
+sha256sums=('70407e008298e9c5f2be993bc380ee7753774ed206aab31cf727d0e3c6dbe380'
             '5411edbe215c24b30448fac69bd0ba7c882f545e8cf05027b2b6e2227abc5e78'
-            '4b93f6a79039e676a56f9d6990a324a64a36f143916065973ded89adc621e094'
-            'f733f495186252d81409cba7a86b554cece3f8ccd570832834ae3be9ed6cb7b6'
-            '4661b7c7f62a27314cf04f3f4c37e0197301d4c033949f97da37f3e9e44f8328')
+            '4b93f6a79039e676a56f9d6990a324a64a36f143916065973ded89adc621e094')
 
 prepare() {
   patch --batch --forward -d "qtbase-${pkgver}" -p1 < qt6-base-cflags.patch
   patch --batch --forward -d "qtbase-${pkgver}" -p1 < qt6-base-nostrip.patch
-  patch --batch --forward -d "qtbase-${pkgver}" -p1 < qt6-base-md4c.patch
-  patch --batch --forward -d "qtbase-${pkgver}" -p1 < qt6-base-tab-scroll.patch
 }
 
 build() {
