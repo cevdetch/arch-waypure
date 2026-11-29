@@ -3,7 +3,7 @@
 
 _pkgname=zed
 pkgname=${_pkgname}-waypure
-pkgver=1.28.1
+pkgver=1.30.2
 pkgrel=1
 pkgdesc="A Wayland-native code editor without calls or live collaboration"
 arch=('x86_64')
@@ -46,8 +46,8 @@ source=(
   "${url}/archive/v${pkgver}/${_pkgname}-${pkgver}.tar.gz"
   wayland-local-only.patch
 )
-sha256sums=('2baab0ae5fdbbdd64cf69afbc4fd3f4427dc86b9a8a4dfd2335a949097741226'
-            '48a6a7b3a4b63fec350d4c0f0844f3e795b206789e8fbd4f20e852e072e5f8ed')
+sha256sums=('4278dd5692451d7a6227439cb353edf261803f3a45716f794eec0bf36f3928c4'
+            'b4436af699ecf55e3f4d34876b8304b3cf75aa70d9c52c62ff1b747ffd9f8ff6')
 
 _binname=zeditor
 _appid=dev.zed.Zed
