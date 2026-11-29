@@ -10,9 +10,9 @@ url='https://opencv.org/'
 license=('Apache-2.0')
 depends=('abseil-cpp' 'cblas' 'ffmpeg' 'freetype2' 'glib2' 'glibc'
          'gst-plugins-base' 'gst-plugins-base-libs' 'gstreamer' 'harfbuzz'
-         'lapack' 'libdc1394' 'libgcc' 'libglvnd' 'libjpeg-turbo' 'libjxl'
+         'lapack' 'libavif' 'libdc1394' 'libgcc' 'libglvnd' 'libjpeg-turbo' 'libjxl'
          'libpng' 'libstdc++' 'libtiff' 'libwebp' 'openexr' 'openjpeg2'
-         'verdict' 'protobuf' 'onetbb' 'zlib')
+         'verdict' 'protobuf' 'onetbb' 'tesseract' 'zlib')
 makedepends=('ant' 'cmake' 'eigen' 'fast_float' 'fmt' 'glu' 'hdf5'
              'java-environment' 'lapacke' 'mesa' 'ninja' 'nlohmann-json'
              'openmpi' 'pugixml' 'python-numpy' 'python-setuptools'
@@ -100,6 +100,8 @@ build() {
     -DWITH_VULKAN=ON
     -DVULKAN_INCLUDE_DIRS=/usr/include
     -DWITH_JPEGXL=ON
+    -DWITH_AVIF=ON
+    -DWITH_TESSERACT=ON
     -DWITH_FFMPEG=ON
     -DWITH_GSTREAMER=ON
     -DWITH_UNIFONT=ON
