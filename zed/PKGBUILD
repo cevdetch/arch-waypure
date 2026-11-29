@@ -55,6 +55,10 @@ _appid=dev.zed.Zed
 _srcenv() {
 	cd "${srcdir}/${_pkgname}-${pkgver}"
 	export CARGO_HOME="${srcdir}"
+	# Keep thin-LTO and linker temp files off the tmpfs-backed /tmp, which
+	# costs real RAM and has OOM-killed the large zed crate compile.
+	export TMPDIR="${srcdir}/tmp"
+	mkdir -p "${TMPDIR}"
 	export CARGO_PROFILE_RELEASE_DEBUG=0
 	export CARGO_PROFILE_RELEASE_STRIP=false
 	export CARGO_PROFILE_RELEASE_LTO=thin
