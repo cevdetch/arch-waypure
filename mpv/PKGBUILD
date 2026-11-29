@@ -3,7 +3,7 @@
 
 _pkgname=mpv
 pkgname=${_pkgname}-waypure
-pkgver=0.41.0
+pkgver=0.42.0
 pkgrel=1
 epoch=1
 pkgdesc="a free, open source, and cross-platform media player"
@@ -17,7 +17,7 @@ provides=("${_pkgname}=${epoch}:${pkgver}" 'libmpv.so')
 conflicts=("${_pkgname}" 'libmpv.so')
 replaces=("${_pkgname}")
 source=("${url}/archive/v${pkgver}/${_pkgname}-${pkgver}.tar.gz")
-sha256sums=('ee21092a5ee427353392360929dc64645c54479aefdb5babc5cfbb5fad626209')
+sha256sums=('bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd')
 
 build() {
   local _meson_options=(

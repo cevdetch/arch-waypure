@@ -1,6 +1,6 @@
 pkgbase = mpv-waypure
 	pkgdesc = a free, open source, and cross-platform media player
-	pkgver = 0.41.0
+	pkgver = 0.42.0
 	pkgrel = 1
 	epoch = 1
 	url = https://github.com/mpv-player/mpv
@@ -28,12 +28,12 @@ pkgbase = mpv-waypure
 	depends = zimg
 	depends = zlib
 	optdepends = yt-dlp: for video-sharing websites playback
-	provides = mpv=1:0.41.0
+	provides = mpv=1:0.42.0
 	provides = libmpv.so
 	conflicts = mpv
 	conflicts = libmpv.so
 	replaces = mpv
-	source = https://github.com/mpv-player/mpv/archive/v0.41.0/mpv-0.41.0.tar.gz
-	sha256sums = ee21092a5ee427353392360929dc64645c54479aefdb5babc5cfbb5fad626209
+	source = https://github.com/mpv-player/mpv/archive/v0.42.0/mpv-0.42.0.tar.gz
+	sha256sums = bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd
 
 pkgname = mpv-waypure
