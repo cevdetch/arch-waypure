@@ -3,7 +3,7 @@
 
 _pkgname=imagemagick
 pkgname=${_pkgname}-waypure
-pkgver=7.1.2.35
+pkgver=7.1.2.36
 _pkgver=${pkgver%.*}-${pkgver##*.}
 pkgrel=1
 pkgdesc="An image viewing/manipulation program"
@@ -64,7 +64,7 @@ replaces=("${_pkgname}")
 options+=(!emptydirs libtool)
 backup=(etc/ImageMagick-7/{colors,delegates,log,mime,policy,quantization-table,thresholds,type,type-{dejavu,ghostscript}}.xml)
 source=("${_pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/${_pkgver}.tar.gz")
-sha256sums=('40b6fefa88fe16ca5a4b3d3db5133eaebfb0157f21f98530bde8aec5dd5b0776')
+sha256sums=('5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167')
 
 build() {
   cd "ImageMagick-${_pkgver}"
