@@ -1,6 +1,6 @@
 pkgbase = pango-waypure
 	pkgdesc = A library for layout and rendering of text
-	pkgver = 1.58.2
+	pkgver = 1.59.0
 	pkgrel = 1
 	epoch = 1
 	url = https://gitlab.gnome.org/GNOME/pango
@@ -15,13 +15,13 @@ pkgbase = pango-waypure
 	depends = glib2
 	depends = glibc
 	depends = harfbuzz
-	provides = pango=1:1.58.2
+	provides = pango=1:1.59.0
 	provides = libpango-1.0.so
 	provides = libpangocairo-1.0.so
 	provides = libpangoft2-1.0.so
 	conflicts = pango
 	replaces = pango
-	source = https://gitlab.gnome.org/GNOME/pango/-/archive/1.58.2/pango-1.58.2.tar.gz
-	sha256sums = 67b20e56a51aad6673261d2b7d41ced3687e59b82fe8c10a40ea43baf304cf0e
+	source = https://gitlab.gnome.org/GNOME/pango/-/archive/1.59.0/pango-1.59.0.tar.gz
+	sha256sums = 20db58284d42dcccb746e50b8857ebe61a04d55c4461ca89f1bee5488c18e75a
 
 pkgname = pango-waypure
