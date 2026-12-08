@@ -1,6 +1,6 @@
 pkgbase = imagemagick-waypure
 	pkgdesc = An image viewing/manipulation program
-	pkgver = 7.1.2.36
+	pkgver = 7.1.2.37
 	pkgrel = 1
 	url = https://github.com/ImageMagick/ImageMagick
 	arch = x86_64
@@ -48,7 +48,7 @@ pkgbase = imagemagick-waypure
 	depends = zlib-ng-compat
 	optdepends = ghostscript: PS/PDF support
 	optdepends = ocl-icd: OpenCL support
-	provides = imagemagick=7.1.2.36
+	provides = imagemagick=7.1.2.37
 	provides = libmagick
 	conflicts = imagemagick
 	replaces = imagemagick
@@ -64,7 +64,7 @@ pkgbase = imagemagick-waypure
 	backup = etc/ImageMagick-7/type.xml
 	backup = etc/ImageMagick-7/type-dejavu.xml
 	backup = etc/ImageMagick-7/type-ghostscript.xml
-	source = imagemagick-7.1.2.36.tar.gz::https://github.com/ImageMagick/ImageMagick/archive/refs/tags/7.1.2-36.tar.gz
-	sha256sums = 5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167
+	source = imagemagick-7.1.2.37.tar.gz::https://github.com/ImageMagick/ImageMagick/archive/refs/tags/7.1.2-37.tar.gz
+	sha256sums = 197726f9d5834a74efcf31846edcada92ff9a939045916c1a2b267d5830fadb0
 
 pkgname = imagemagick-waypure
