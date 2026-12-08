@@ -3,7 +3,7 @@
 
 _pkgname=geeqie
 pkgname=${_pkgname}-waypure
-pkgver=3.4
+pkgver=3.5
 pkgrel=1
 pkgdesc="Lightweight image viewer"
 arch=('x86_64')
@@ -64,7 +64,7 @@ provides=("${_pkgname}=${pkgver}")
 conflicts=("${_pkgname}")
 replaces=("${_pkgname}")
 source=("${url}/releases/download/v${pkgver}/${_pkgname}-${pkgver}.tar.xz")
-sha256sums=('11da7a988ffae5c531f011d1efc10f8bb700fd26dc5bec6d175e7722ea6658cc')
+sha256sums=('18c30998df3815abe534693b0499aa83ca668abb233e249ec287e025745a0cd4')
 
 build() {
   local _meson_options=(
