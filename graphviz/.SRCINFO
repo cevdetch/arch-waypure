@@ -1,6 +1,6 @@
 pkgbase = graphviz-waypure
 	pkgdesc = Graph visualization tools and libraries without X11
-	pkgver = 16.1.2
+	pkgver = 16.1.3
 	pkgrel = 1
 	url = https://www.graphviz.org/
 	install = graphviz.install
@@ -38,9 +38,9 @@ pkgbase = graphviz-waypure
 	optdepends = r: R bindings
 	optdepends = tcl: Tcl bindings
 	optdepends = qt6-base: gvedit graph editor
-	provides = graphviz=16.1.2
+	provides = graphviz=16.1.3
 	conflicts = graphviz
-	source = https://gitlab.com/api/v4/projects/4207231/packages/generic/graphviz-releases/16.1.2/graphviz-16.1.2.tar.gz
-	sha256sums = 4375153fde8bd1ddc09a5ab715cb08c8df8bb35c677cc2ffe67acde808527512
+	source = https://gitlab.com/api/v4/projects/4207231/packages/generic/graphviz-releases/16.1.3/graphviz-16.1.3.tar.gz
+	sha256sums = af5a548158ed0873eb9ab894a044de0d48ac98ba4d74ea951c7293e07914f298
 
 pkgname = graphviz-waypure

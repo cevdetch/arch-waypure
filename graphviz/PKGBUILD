@@ -3,7 +3,7 @@
 
 _pkgname=graphviz
 pkgname=${_pkgname}-waypure
-pkgver=16.1.2
+pkgver=16.1.3
 pkgrel=1
 pkgdesc='Graph visualization tools and libraries without X11'
 arch=('x86_64')
@@ -26,7 +26,7 @@ provides=("${_pkgname}=${pkgver}")
 conflicts=("${_pkgname}")
 install=graphviz.install
 source=("https://gitlab.com/api/v4/projects/4207231/packages/generic/graphviz-releases/${pkgver}/${_pkgname}-${pkgver}.tar.gz")
-sha256sums=('4375153fde8bd1ddc09a5ab715cb08c8df8bb35c677cc2ffe67acde808527512')
+sha256sums=('af5a548158ed0873eb9ab894a044de0d48ac98ba4d74ea951c7293e07914f298')
 
 build() {
   local _configure_options=(
