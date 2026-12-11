@@ -1,6 +1,6 @@
 pkgbase = geeqie-waypure
 	pkgdesc = Lightweight image viewer
-	pkgver = 3.5
+	pkgver = 3.6
 	pkgrel = 1
 	url = https://github.com/BestImageViewer/geeqie
 	arch = x86_64
@@ -55,10 +55,10 @@ pkgbase = geeqie-waypure
 	optdepends = perl-image-exiftool: for the jpeg extraction plugin
 	optdepends = gphoto2: command-line tools for various (plugin) operations
 	optdepends = imagemagick: command-line tools for various (plugin) operations
-	provides = geeqie=3.5
+	provides = geeqie=3.6
 	conflicts = geeqie
 	replaces = geeqie
-	source = https://github.com/BestImageViewer/geeqie/releases/download/v3.5/geeqie-3.5.tar.xz
-	sha256sums = 18c30998df3815abe534693b0499aa83ca668abb233e249ec287e025745a0cd4
+	source = https://github.com/BestImageViewer/geeqie/releases/download/v3.6/geeqie-3.6.tar.xz
+	sha256sums = 55a8cb2b528483be4b03501b31372c62c67701e64bdf401bfff6bba56e97fb71
 
 pkgname = geeqie-waypure
