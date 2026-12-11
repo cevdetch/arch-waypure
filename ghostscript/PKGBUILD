@@ -3,7 +3,7 @@
 
 _pkgname=ghostscript
 pkgname=${_pkgname}-waypure
-pkgver=10.08.0
+pkgver=10.08.1
 pkgrel=1
 pkgdesc="An interpreter for the PostScript language"
 arch=('x86_64')
@@ -40,7 +40,7 @@ source=(
   '2010_add_build_timestamp_setting.patch' # ARCH
   '0001-Reinstate-pdf2dsc.patch' # FEDORA
 )
-sha256sums=('caf199e3f233f1290b27d0972d636f66c303355f2353309b7bfddf1edda06b3d'
+sha256sums=('a5e504299d3a605b86d7306d73f8be37a4531a492de2bccc22f4c3ff3b1c6594'
             'ce6ce3cca271d12de97d99e847f47c1fece0be2b663861654baa217857c00339'
             '79a8daa5e456c7c005f8e4180a06217ddedf0936e309a43f4a63d157d6ca43f3')
 
@@ -89,8 +89,8 @@ build() {
 
     # Optional Features:
     # --disable-contrib # include contributed drivers
-    # --disable-sse2 #  use sse2 instrinsics
-    # --disable-neon #  use neon instrinsics
+    # --disable-sse2 #  use sse2 intrinsics
+    # --disable-neon #  use neon intrinsics
     --enable-threading # for multithreaded rendering
     --enable-fontconfig # ARCH GENTOO
     # FreeType is required and detected automatically from the system.
@@ -101,7 +101,7 @@ build() {
     --disable-compile-inits # ARCH GENTOO
     # --disable-hidden-visibility # expose all shared library symbols even those which are not part of its public API
     # --enable-dynamic # Enable dynamically loaded drivers (note: this option is deprecated because it is incompatible with hidden symbols - use --disable-hidden-visibility
-    # --disable-bswap32 # use bswap32 instrinsic
+    # --disable-bswap32 # use bswap32 intrinsic
     # --disable-byteswap-h # use byteswap.h functions
     # --enable-mkromfs-quiet # emit mkromfs verbose output
 
@@ -126,11 +126,11 @@ build() {
     # --without-so   #  try to include SmartOffice support
     # --without-cal  #  try to use the CAL library for acceleration
     --without-x # WAYLAND -ARCH
-    # --with-gs=NAME           #  Ghostscript executible [[gs]]
-    # --with-pcl=NAME          #  GhostPCL executible (if the source is available, ignored otherwise) [[gpcl6]]
-    # --with-xps=NAME          #  GhostXPS executible (if the source is available, ignored otherwise) [[gxps]]
-    # --with-pdf=NAME          #  Ghostpdf executible (if the source is available, ignored otherwise) [[gpdf]]
-    # --with-gpdl=NAME         #  GhostPDL executible (if the source is available, ignored otherwise) [[gpdl]]
+    # --with-gs=NAME           #  Ghostscript executable [[gs]]
+    # --with-pcl=NAME          #  GhostPCL executable (if the source is available, ignored otherwise) [[gpcl6]]
+    # --with-xps=NAME          #  GhostXPS executable (if the source is available, ignored otherwise) [[gxps]]
+    # --with-pdf=NAME          #  Ghostpdf executable (if the source is available, ignored otherwise) [[gpdf]]
+    # --with-gpdl=NAME         #  GhostPDL executable (if the source is available, ignored otherwise) [[gpdl]]
     --with-drivers=ALL # ARCH GENTOO
     --with-fontpath=/usr/share/fonts/gsfonts # ARCH GENTOO
     # --with-tessdata         # set tesseract data search path
