@@ -22,10 +22,10 @@ class Model:
         self.uncertain = uncertain or {}
         self.active, self.memo = set(), {}
         self.autoconf_values = {}
-        self.qt = None
+        self.qt_adapter = None
         if data["backend"] == "qt6":
-            from .qt6 import Model as QtModel
-            self.qt = QtModel(data["adapter_data"], selected, ignore=ignore)
+            from .qt6 import QtStateAdapter
+            self.qt_adapter = QtStateAdapter(data, selected, ignore=ignore)
 
     def state(self, name):
         prefix, separator, suffix = name.partition(":")
@@ -36,11 +36,10 @@ class Model:
             return self.memo[name]
         if name in self.active:
             return State(None, ("cyclic or unresolved source dependency",))
-        if self.qt and name.startswith("FEATURE_"):
-            result = self.qt.feature(name.removeprefix("FEATURE_"))
-            value = None if result.value is None else "ON" if result.value else "OFF"
+        if self.qt_adapter and name.startswith("FEATURE_"):
+            value, reasons = self.qt_adapter.state(name)
             origin = "selected" if name in self.selected and name != self.ignore else "derived"
-            return State(value, result.why, origin)
+            return State(value, reasons, origin)
         record = self.data["options"].get(name)
         selected = self.selected.get(name) if name != self.ignore else None
         if record is None:
@@ -98,6 +97,10 @@ class Model:
 
     def condition(self, text):
         from . import qt6 as qt
+        # NOTE: condition evaluation reuses Qt's boolean expression engine
+        # (tokens/Expression/LINUX). Qt-specific state lookup is delegated
+        # through qt_adapter where a Qt catalogue is active; the engine
+        # itself stays in qt6 (candidate 6 boundary: state, not parser).
         stream = qt.tokens(text.replace(";", " AND "))
         tokens = [token.value for token in stream]
 
@@ -133,7 +136,7 @@ class Model:
 
 def redundant(data, selected, defaults=None, uncertain=None):
     remaining, removed = dict(selected), {}
-    if any(name.startswith("QT_FEATURE_") for name in selected):
+    if data["backend"] == "qt6":
         return remaining, removed
     for name, entry in selected.items():
         if name not in data["options"] or truth(entry["value"]) is not False:
@@ -162,7 +165,7 @@ def check(data, array, desired, observed=None, strict=False):
     errors, notes = list(array.errors), list(data.get("notes", []))
     model = Model(data, array.active, defaults=array.defaults, uncertain=array.uncertain)
     for name, item in array.active.items():
-        if name.startswith("QT_FEATURE_"):
+        if data["backend"] == "qt6" and name.startswith("QT_FEATURE_"):
             errors.append(f"{name}: internal Qt output; use FEATURE_{name.removeprefix('QT_FEATURE_')}")
             continue
         record = data["options"].get(name)
@@ -209,15 +212,12 @@ def check(data, array, desired, observed=None, strict=False):
                 for pattern in argument.split(","):
                     if not fnmatch.filter(components[kind], pattern):
                         errors.append(f"{name}={value}: no {kind} match {pattern!r}")
-        if data["backend"] == "qt6" and name.startswith("FEATURE_"):
-            definition = model.qt.definition(name.removeprefix("FEATURE_"))
-            if definition:
-                emit = model.qt.expression(definition["fields"].get("EMIT_IF"))
-                condition = model.qt.expression(definition["fields"].get("CONDITION"))
-                if emit.value is False:
-                    notes.append(f"{name}: Qt ignores this option because EMIT_IF is false")
-                elif truth(value) is True and condition.value is False:
-                    errors.append(f"{name}=ON violates its source condition: {'; '.join(condition.why)}")
+        if data["backend"] == "qt6" and name.startswith("FEATURE_") and model.qt_adapter:
+            verdict, detail = model.qt_adapter.definition_violation(name, truth(value) is True)
+            if verdict == "ignore":
+                notes.append(f"{name}: {detail}")
+            elif verdict == "violates":
+                errors.append(f"{name}=ON violates its source condition: {detail}")
         if data["backend"] == "cmake" and record["rules"].get("dependency") and not record["rules"].get("guards"):
             condition = model.condition(record["rules"]["dependency"])
             if condition.value is False and not same(value, record["rules"]["otherwise"], record):
