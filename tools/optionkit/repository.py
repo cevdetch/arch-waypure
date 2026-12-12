@@ -7,11 +7,12 @@ from pathlib import Path
 import re
 import subprocess
 
-from . import adapters, arch, language_source
+from . import adapters, arch
+from .adapters import language as language_source
 from .alpm import BackendUnavailable, OFFICIAL_REPOSITORIES, compare_versions, get_backend, reset_backend
 from .analysis import check
 from .artifacts import audit_artifact
-from .cli import backend_hint, inventory_path, source_path
+from .resolution import backend_hint, inventory_path, source_path
 from .core import digest, load
 from .configured_policy import audit_build
 from .dependencies import bare_name

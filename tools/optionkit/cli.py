@@ -8,10 +8,12 @@ import subprocess
 from .alpm import compare_versions
 import sys
 
-from . import adapters, language_source
+from . import adapters
+from .adapters import language as language_source
 from .analysis import Model, check, read_observed
-from .core import VERSION_LABEL, atomic_text, compare, load, record_catalogue, recorded_catalogue, write_snapshot
+from .core import VERSION_LABEL, atomic_text, compare, load, record_catalogue, write_snapshot
 from .pkgbuild import read_array, scalar
+from .resolution import BACKENDS, backend_hint, inventory_path, root_path, source_path
 from .policies import intentions, load_config, project, selected_profiles
 from .render import render
 from .terminal import Terminal, add_color_argument
@@ -19,79 +21,10 @@ from .runtime_policy import load_policy
 import json
 
 
-BACKENDS = ("qt6", "ffmpeg", "meson", "cmake", "autoconf", "cargo", "python")
 
 
-def root_path(directory):
-    root = (directory or Path.cwd()).resolve()
-    if root.name == "src" and (root.parent / "PKGBUILD").is_file():
-        return root.parent
-    if root.parent.name == "src" and (root.parent.parent / "PKGBUILD").is_file():
-        return root.parent.parent
-    return root
 
 
-def inventory_path(value, root):
-    path = Path(value).expanduser()
-    if path.exists() or "/" in value or value.endswith((".json", ".json.log")):
-        return path
-    current = recorded_catalogue(root / "options", value)
-    if current:
-        return current
-    for suffix in (".catalog.json.log", ".json.log", ".json"):
-        candidate = root / "options" / (value + suffix)
-        if candidate.is_file():
-            return candidate
-    raise ValueError(f"no inventory for {value}; run review or snapshot first")
-
-
-def backend_hint(root, config, explicit=None, source=None):
-    if explicit:
-        return explicit
-    configured = config.get("package", {}).get("backend")
-    if configured:
-        if configured not in BACKENDS:
-            raise ValueError(f"unknown package.backend: {configured}")
-        return configured
-    recipe = root / "PKGBUILD"
-    text = recipe.read_text() if recipe.is_file() else ""
-    if source and ((source / ".cmake.conf").is_file() or (source / "RELEASE").is_file()):
-        return adapters.detect(source)
-    arrays = {"meson": "_meson_options", "cmake": "_cmake_options", "autoconf": "_make_options"}
-    present = [name for name, array in arrays.items() if re.search(r"\b" + array + r"\s*=\(", text)]
-    markers = {"meson": ("meson.build",), "cmake": ("CMakeLists.txt",), "autoconf": ("configure.ac", "configure.in", "configure")}
-    return present[0] if len(present) == 1 and (source is None or any((source / marker).is_file() for marker in markers[present[0]])) else None
-
-
-def source_path(root, config, explicit=None, version=None):
-    hint = explicit or config.get("package", {}).get("source")
-    if hint:
-        path = Path(hint).expanduser()
-        if not path.is_absolute():
-            matches = sorted(root.glob(hint))
-            if len(matches) != 1:
-                raise ValueError(f"source hint {hint!r} matches {len(matches)} paths; select --source")
-            path = matches[0]
-        if not path.is_dir():
-            raise ValueError(f"source directory not found: {path}")
-        return path
-    if not (root / "PKGBUILD").is_file():
-        adapters.detect(root)
-        return root
-    version = version or scalar(root / "PKGBUILD", "pkgver")
-    base = root / "src"
-    candidates = [path for path in sorted(base.iterdir()) if path.is_dir() and any(
-        (path / marker).is_file() for marker in adapters.SOURCE_MARKERS)] if base.is_dir() else []
-    if version:
-        matching = [path for path in candidates if re.search(r"(?<![0-9])" + re.escape(version) + r"(?![0-9])", path.name)]
-        if len(matching) == 1:
-            return matching[0]
-        if len(matching) > 1:
-            raise ValueError(f"multiple source trees for {version}; select --source")
-        raise ValueError(f"no source tree for pkgver={version}; obtain/extract that release first, or select --source")
-    if len(candidates) != 1:
-        raise ValueError("cannot choose a source tree; select --source and --version")
-    return candidates[0]
 
 
 def capture_current(root, config, args):
@@ -404,4 +337,106 @@ def main():
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(Terminal(args.color, sys.stderr).paint(Path(sys.argv[0]).name + ':', "ERROR") + " " + str(error), file=sys.stderr)
         return 1
+    return 0
+
+# --- Qt/FFmpeg collector commands (folded from collector_cli) ---
+
+def parser_for(collector, qt):
+    parser = argparse.ArgumentParser(description=collector.__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest='command')
+    scanner = commands.add_parser('scan', help='capture extracted releases under a package source directory')
+    scanner.add_argument('directory', type=Path, nargs='?')
+    snapshot = commands.add_parser('snapshot', help='capture source options without configuring a build')
+    snapshot.add_argument('source', type=Path)
+    snapshot.add_argument('-o', '--output', type=Path, required=True)
+    diff = commands.add_parser('diff', help='compare release options and source rules')
+    diff.add_argument('old', help='release version or JSON path')
+    diff.add_argument('new', help='release version or JSON path')
+    if qt:
+        diff.add_argument('--all', action='store_true', help='include CPU and other-platform choices')
+    descriptions = {'render': 'print a commented CMake options array' if qt else 'print commented Bash array entries',
+                    'check': 'check PKGBUILD feature choices and implied OFFs' if qt else 'check selected PKGBUILD flags against an inventory'}
+    if qt:
+        descriptions['explain'] = "explain a feature's source rules and observed state"
+    for name, description in descriptions.items():
+        command = commands.add_parser(name, help=description)
+        command.add_argument('inventory', help='release version or JSON path')
+        if name == 'render':
+            command.add_argument('--added-since', help='only new choices, plus existing selections')
+            command.add_argument('--pkgbuild', type=Path, help='keep active choices and comments')
+            command.add_argument('--entries-only', action='store_true', help='omit the array wrapper')
+            if qt:
+                command.add_argument('--all', action='store_true')
+                command.add_argument('--prune-redundant', action='store_true',
+                                     help='comment out OFFs proved unnecessary together')
+                command.set_defaults(build=None)
+            else:
+                scope = command.add_mutually_exclusive_group()
+                scope.add_argument('--all', action='store_true', default=True,
+                                   help='show every advertised option (default)')
+                scope.add_argument('--features-only', dest='all', action='store_false',
+                                   help='hide directory/toolchain arguments and help options')
+        elif qt:
+            command.add_argument('--pkgbuild', type=Path, help="defaults to the current package's PKGBUILD")
+            command.add_argument('--build', type=Path, help='existing build directory or CMakeCache.txt; read only')
+            if name == 'explain':
+                command.add_argument('feature')
+        else:
+            command.add_argument('pkgbuild', type=Path, nargs='?')
+    return parser
+
+
+def collector_main(backend):
+    if backend == 'qt6':
+        import tarfile
+        from . import qt6 as collector
+        errors = (OSError, ValueError, tarfile.TarError)
+    elif backend == 'ffmpeg':
+        import subprocess
+        from . import ffmpeg as collector
+        errors = (OSError, ValueError, subprocess.SubprocessError)
+    else:
+        raise ValueError(f'unsupported collector: {backend}')
+    qt = backend == 'qt6'
+    parser = parser_for(collector, qt)
+    args = parser.parse_args()
+    resolve_inv = collector.inventory_path if qt else collector.resolve_inventory
+    try:
+        if args.command in (None, 'scan'):
+            collector.scan(getattr(args, 'directory', None))
+        elif args.command == 'snapshot':
+            if not qt and args.output.exists():
+                raise ValueError(f'{args.output} already exists; choose a new filename to preserve the baseline')
+            collector.write_snapshot(collector.capture(args.source), args.output)
+        elif args.command == 'diff':
+            before = collector.load(resolve_inv(args.old))
+            after = collector.load(resolve_inv(args.new))
+            if qt:
+                collector.compare(before, after, args.all)
+            else:
+                collector.compare(before, after)
+        else:
+            data = collector.load(resolve_inv(args.inventory))
+            if qt:
+                selected, cache = collector.selected_context(args, data)
+                if args.command == 'render':
+                    previous = collector.load(resolve_inv(args.added_since)) if args.added_since else None
+                    collector.render(data, selected, args.all, previous, args.entries_only, args.prune_redundant)
+                elif args.command == 'check':
+                    return int(collector.check(data, selected, cache))
+                else:
+                    collector.explain(data, args.feature, selected, cache)
+            elif args.command == 'check':
+                collector.check_selected(data, args.pkgbuild or collector.package_root() / 'PKGBUILD')
+            else:
+                collector.render(data,
+                                 collector.load(resolve_inv(args.added_since)) if args.added_since else None,
+                                 args.all, collector.selected_flags(args.pkgbuild) if args.pkgbuild else None,
+                                 args.entries_only, collector.pkgbuild_annotations(args.pkgbuild) if args.pkgbuild else None)
+    except errors as error:
+        if qt:
+            print(f'qt6-options: {error}', file=sys.stderr)
+            return 1
+        parser.exit(1, f'error: {error}\n')
     return 0
