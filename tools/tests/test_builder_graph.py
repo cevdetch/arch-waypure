@@ -1,10 +1,10 @@
 """Builder graph coverage migrated from ~/.local/share/waypure-build/tests."""
 
-import shutil
-import unittest
-from builder_test_support import BuilderCase
 from pathlib import Path
 from unittest.mock import patch
+
+from builder_test_support import BuilderCase
+
 
 def _info(wb, dirname, Deps=(), provides=(), names=None, version='1-1'):
     d = Path('/repo') / dirname

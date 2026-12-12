@@ -1,8 +1,7 @@
 """Shared package-archive discovery and source timestamps; no recipe execution."""
 
-from pathlib import Path
 import re
-
+from pathlib import Path
 
 PACKAGE_ARCHIVE = re.compile(r'\.pkg\.tar(?:\.(?:zst|xz|gz|bz2|lzo|lrz|lz4|lz|Z))?$')
 

@@ -4,14 +4,13 @@ import contextlib
 import io
 import itertools
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
 import unittest
-
+from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
 REPO = TOOLS.parent
@@ -282,9 +281,9 @@ class ExpressionTests(unittest.TestCase):
 
     def test_qt_and_cmake_boolean_precedence(self):
         model = qt.Model({"features": {}, "options": {}})
-        self.assertIs(model.expression("OFF AND ON OR ON".split()).value, False)
-        self.assertIs(model.expression("OFF AND ON OR ON".split(), cmake=True).value, True)
-        self.assertIs(model.expression("ON OR OFF AND OFF".split(), cmake=True).value, True)
+        self.assertIs(model.expression(["OFF", "AND", "ON", "OR", "ON"]).value, False)
+        self.assertIs(model.expression(["OFF", "AND", "ON", "OR", "ON"], cmake=True).value, True)
+        self.assertIs(model.expression(["ON", "OR", "OFF", "AND", "OFF"], cmake=True).value, True)
 
     def test_against_upstream_qt_evaluator(self):
         base = Path(os.environ.get("QTBASE_SOURCE", REPO / "qt6-base/src/qtbase-6.12.0"))

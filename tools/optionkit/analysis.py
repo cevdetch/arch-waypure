@@ -1,9 +1,9 @@
 """Conservative feature consequences from source rules and requested flags."""
 
-from dataclasses import dataclass
 import fnmatch
 import json
 import re
+from dataclasses import dataclass
 
 from .core import array_items, dynamic, same, truth, value_error
 
@@ -144,9 +144,9 @@ def redundant(data, selected, defaults=None, uncertain=None):
         candidate = {key: value for key, value in remaining.items() if key != name}
         model = Model(data, candidate, defaults=defaults, uncertain=uncertain)
         proofs = {key: model.state(key) for key in list(removed) + [name]}
-        def has_selected_cause(state):
+        def has_selected_cause(state, _candidate=candidate):
             return state.origin != "auto_features" and any(re.search(r"(?<!\w)" + re.escape(key) + "=", reason)
-                       for reason in state.reasons for key in candidate)
+                       for reason in state.reasons for key in _candidate)
 
         if all(truth(state.value) is False and has_selected_cause(state) for state in proofs.values()):
             remaining, removed = candidate, proofs

@@ -1,10 +1,10 @@
 """Known forbidden package/ELF families, separate from native build flags."""
 
-from dataclasses import dataclass
 import fnmatch
 import posixpath
 import re
 import tomllib
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)

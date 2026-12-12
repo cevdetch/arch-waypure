@@ -1,0 +1,53 @@
+# Tool configuration only — the tools run from tools/ and are installed
+# by tools/install; there is no installable project here.
+#
+# The optionkit codebase is compact, unannotated Python by design:
+# dense one-line statements, dict-shaped plan/catalogue data, and
+# long literal tables. Ruff enforces correctness (syntax, unused
+# imports, bugbear pitfalls) without demanding annotations, short
+# lines, or splitting the compact style.
+[tool.ruff]
+target-version = "py311"
+line-length = 200
+extend-exclude = [".git", ".cache", ".scratch", "*/src", "*/pkg"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "C4", "I", "SIM", "UP"]
+ignore = [
+  "E501",   # line length is style here; correctness is what lint guards
+  "E701",   # one-line colon suites are the house style
+  "E702",   # semicolon statements are the house style
+  "E731",   # lambda assignment in two test helpers is intentional
+  "E402",   # tests/examples insert tools/ on sys.path before importing
+  "B008",   # function call in default arg is a documented test seam
+  "SIM102", # nested ifs kept for readability of guard chains
+  "SIM108", # if/else blocks kept where a ternary would exceed the line budget
+  "SIM117", # nested with statements kept (context setup reads stepwise)
+  "SIM211", # explicit False-if-else kept for symmetry with Proof construction
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 25
+
+[tool.ruff.lint.pylint]
+max-branches = 30
+max-statements = 60
+max-returns = 12
+
+[tool.ty.environment]
+# Unannotated dict data (plans, catalogues) is the interchange format;
+# ty checks the logic it can see without demanding annotations.
+python-version = "3.11"
+
+[tool.ty.rules]
+# Dict-shaped plan/catalogue data flows unannotated by design; these
+# classes only restate that. Real logic errors (undefined names,
+# missing members, wrong arity on known functions) still surface.
+invalid-argument-type = "ignore"
+missing-union-attribute = "ignore"
+not-subscriptable = "ignore"
+invalid-assignment = "ignore"
+unsupported-operator = "ignore"
+too-many-positional-arguments = "ignore"
+no-matching-overload = "ignore"
+missing-attribute = "ignore"

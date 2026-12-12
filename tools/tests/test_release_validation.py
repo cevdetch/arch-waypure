@@ -1,11 +1,9 @@
 """Release validation contracts exercised with native tool doubles and real archives."""
 
 import hashlib
-from contextlib import redirect_stderr
 import io
 import json
 import os
-from pathlib import Path
 import py_compile
 import shutil
 import subprocess
@@ -13,6 +11,8 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from contextlib import redirect_stderr
+from pathlib import Path
 from unittest.mock import patch
 
 TOOLS = Path(__file__).resolve().parents[1]
@@ -197,9 +197,8 @@ sys.exit(result.returncode)
         from optionkit.release_validation import main
         self.receipt.write_text('{"status":"PASS"}')
         errors=io.StringIO()
-        with patch('optionkit.release_validation.os.geteuid',return_value=0), redirect_stderr(errors):
-            with self.assertRaises(SystemExit) as raised:
-                main(['--repo',str(self.repo),'--chroot',str(self.chroot),'demo'])
+        with patch('optionkit.release_validation.os.geteuid',return_value=0), redirect_stderr(errors), self.assertRaises(SystemExit) as raised:
+            main(['--repo',str(self.repo),'--chroot',str(self.chroot),'demo'])
         self.assertEqual(raised.exception.code,2)
         self.assertIn('normal user',errors.getvalue())
         self.assertIn('--auth doas',errors.getvalue())
@@ -1126,7 +1125,7 @@ else: sys.exit(92)
         result = self.run_command('--chroot', self.chroot, '--plan', '--json')
         self.assertEqual(result.returncode, 0, result.stderr)
         inputs = json.loads(result.stdout)['packages'][0]['inputs']
-        for name, checksum in zip(sources, checksums):
+        for name, checksum in zip(sources, checksums, strict=True):
             self.assertEqual(inputs.get(name), checksum)
 
     @unittest.skipUnless(__import__('shutil').which('makepkg',path=os.defpath) and os.geteuid()!=0,

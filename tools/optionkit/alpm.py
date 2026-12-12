@@ -1,14 +1,13 @@
 """Shared read-only package snapshots and Arch version semantics."""
 
-from dataclasses import dataclass
-from functools import cached_property, lru_cache
 import importlib
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
-
+from dataclasses import dataclass
+from functools import cached_property, lru_cache
+from pathlib import Path
 
 OFFICIAL_REPOSITORIES = ('core', 'extra', 'multilib')
 

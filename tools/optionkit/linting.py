@@ -1,10 +1,10 @@
 """Explicit namcap integration for trusted recipes and package archives."""
 
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
+from pathlib import Path
 
 
 def run_namcap(path, timeout=60):

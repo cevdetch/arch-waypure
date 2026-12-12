@@ -5,18 +5,21 @@ import argparse
 import hashlib
 import io
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
-
+from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 from optionkit.linting import run_namcap
-from optionkit.repository import audit_package, load_policy, srcinfo
+from optionkit.local_policy import LocalGraph
+from optionkit.metadata import parse_srcinfo_text
+from optionkit.pkgbuild import LiteralRecipe
+from optionkit.repository import audit_package
+from optionkit.runtime_policy import load_policy
 from optionkit.terminal import Terminal
 
 
@@ -101,8 +104,9 @@ def main():
         print('SKIP bundled-x11: this example needs cc and readelf.\n')
     failed = False
     for directory, artifacts, check, expected, description in cases:
-        info = srcinfo(directory)[0]
-        row = audit_package(directory, policy, {directory: info}, {}, artifacts=artifacts, metadata_only=True)
+        info = parse_srcinfo_text((directory/'.SRCINFO').read_text(), directory)
+        infos = {directory: info}
+        row = audit_package(directory, policy, infos, {}, LocalGraph(infos), LiteralRecipe.read(directory/'PKGBUILD'), artifacts=artifacts, metadata_only=True)
         actual = row['checks'][check]
         print(terminal.paint(actual, actual), directory.name + ':', description)
         print(' ', check + ':', actual, '(expected ' + expected + ')')

@@ -1,9 +1,9 @@
 """Explicit package-specific flag groups."""
 
-from copy import deepcopy
 import re
 import shlex
 import tomllib
+from copy import deepcopy
 
 from .core import dynamic, same, value_error
 from .pkgbuild import parse_flag

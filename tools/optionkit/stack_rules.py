@@ -1,7 +1,8 @@
 """Descriptive stack categories, separate from the repository's rejection policy."""
 from fnmatch import fnmatchcase
 from functools import lru_cache
-from pathlib import Path,PurePosixPath
+from pathlib import Path, PurePosixPath
+
 from .runtime_policy import load_policy
 
 FAMILIES={

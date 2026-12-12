@@ -3,14 +3,13 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tomllib
+from pathlib import Path
 
 from .core import catalogue
-
 
 # Crate and Arch namespaces are independent. Only reviewed identities map here.
 CRATE_CAPABILITIES = {
@@ -93,26 +92,26 @@ def capture(source):
             raise ValueError(f'{context}: feature declarations must be lists of strings')
         dependencies = []
 
-        def declarations(table, target=None):
+        def declarations(table, target=None, _context=context, _shared=local_dependencies, _sink=dependencies):
             for section in DEPENDENCY_SECTIONS:
-                entries = _table(table.get(section, {}), f'{context}: {section}')
+                entries = _table(table.get(section, {}), f'{_context}: {section}')
                 for alias, raw in sorted(entries.items()):
                     if isinstance(raw, str):
                         value = {'version': raw}
                     elif isinstance(raw, dict):
                         value = dict(raw)
                     else:
-                        raise ValueError(f'{context}: dependency {alias} must be a version or table')
+                        raise ValueError(f'{_context}: dependency {alias} must be a version or table')
                     for field in ('optional', 'default-features', 'workspace'):
                         if field in value and not isinstance(value[field], bool):
-                            raise ValueError(f'{context}: dependency {alias} {field} must be a boolean')
+                            raise ValueError(f'{_context}: dependency {alias} {field} must be a boolean')
                     if 'features' in value and (not isinstance(value['features'], list)
                             or not all(isinstance(item, str) for item in value['features'])):
-                        raise ValueError(f'{context}: dependency {alias} features must be a list of strings')
+                        raise ValueError(f'{_context}: dependency {alias} features must be a list of strings')
                     inherited = value.get('workspace') is True
                     unresolved = False
                     if inherited:
-                        shared = local_dependencies.get(alias)
+                        shared = _shared.get(alias)
                         if isinstance(shared, str):
                             shared = {'version': shared}
                         if isinstance(shared, dict):
@@ -122,14 +121,14 @@ def capture(source):
                             value = {**shared, **value}
                             if extra:
                                 if not isinstance(extra, list) or not isinstance(shared.get('features', []), list):
-                                    raise ValueError(f'{context}: dependency {alias} features must be a list')
+                                    raise ValueError(f'{_context}: dependency {alias} features must be a list')
                                 value['features'] = list(dict.fromkeys(shared.get('features', []) + extra))
                         else:
                             unresolved = True
                     actual = value.get('package', alias)
                     if not isinstance(actual, str):
-                        raise ValueError(f'{context}: dependency {alias} package must be a string')
-                    dependencies.append({'alias': alias, 'package': actual, 'kind': section,
+                        raise ValueError(f'{_context}: dependency {alias} package must be a string')
+                    _sink.append({'alias': alias, 'package': actual, 'kind': section,
                                          'target': target, 'optional': value.get('optional', False),
                                          'workspace_inherited': inherited, 'unresolved': unresolved,
                                          'declaration': value})

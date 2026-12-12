@@ -2,7 +2,9 @@
 
 import shutil
 import unittest
+
 from builder_test_support import BuilderCase
+
 SINGLE = 'pkgbase = cairo-waypure\n\tpkgver = 1.18.6\n\tpkgrel = 1\n\tpkgname = cairo-waypure\n\tdepends = fontconfig\n\tmakedepends = meson\n\tprovides = cairo\n'
 
 class BuilderParseCase(BuilderCase):

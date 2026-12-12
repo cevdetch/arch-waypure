@@ -1,8 +1,8 @@
 """Installed evidence must follow actual providers, never sync alternatives."""
 
-from pathlib import Path
 import sys
 import unittest
+from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))

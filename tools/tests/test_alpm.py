@@ -5,14 +5,14 @@ import importlib.util
 import io
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 TOOLS = Path(__file__).resolve().parents[1]
@@ -187,27 +187,23 @@ class AlpmCase(unittest.TestCase):
 
     def test_cli_query_failure_cannot_become_an_empty_snapshot(self):
         module,backend,trace=self.cli()
-        with patch.dict(os.environ,{'FAIL_QUERY':'1'}):
-            with self.assertRaises(module.BackendError):
-                backend.installed()
+        with patch.dict(os.environ,{'FAIL_QUERY':'1'}), self.assertRaises(module.BackendError):
+            backend.installed()
 
     def test_explicit_native_mode_reports_a_missing_binding(self):
         module=self.module()
-        with patch.dict(sys.modules,{'pyalpm':None}):
-            with self.assertRaises(module.BackendError):
-                module.get_backend(mode='native')
+        with patch.dict(sys.modules,{'pyalpm':None}), self.assertRaises(module.BackendError):
+            module.get_backend(mode='native')
 
     def test_explicit_native_mode_cannot_use_natural_version_fallback(self):
         module=self.module()
-        with patch.dict(sys.modules,{'pyalpm':None}), patch.dict(os.environ,{'WAYPURE_ALPM_BACKEND':'native'}):
-            with self.assertRaises(module.BackendError):
-                module.compare_versions('1.0','2.0',natural=True)
+        with patch.dict(sys.modules,{'pyalpm':None}), patch.dict(os.environ,{'WAYPURE_ALPM_BACKEND':'native'}), self.assertRaises(module.BackendError):
+            module.compare_versions('1.0','2.0',natural=True)
 
     def test_auto_without_version_tools_retains_natural_fallback(self):
         module=self.module()
-        with patch.dict(sys.modules,{'pyalpm':None}), patch.dict(os.environ,{'WAYPURE_ALPM_BACKEND':'auto'}):
-            with patch.object(shutil,'which',return_value=None):
-                self.assertLess(module.compare_versions('1.0','2.0',natural=True),0)
+        with patch.dict(sys.modules,{'pyalpm':None}), patch.dict(os.environ,{'WAYPURE_ALPM_BACKEND':'auto'}), patch.object(shutil,'which',return_value=None):
+            self.assertLess(module.compare_versions('1.0','2.0',natural=True),0)
 
     def test_public_audit_reports_explicit_native_missing_binding(self):
         self.module()
@@ -296,9 +292,8 @@ class AlpmCase(unittest.TestCase):
         backend.handle=SimpleNamespace(get_localdb=lambda:SimpleNamespace(pkgcache=[NameOnlyPackage()]))
         self.assertEqual(set(backend.installed_names()),{'demo-waypure'})
         output=io.StringIO()
-        with patch.object(module,'get_backend',return_value=backend), patch.object(sys,'stdout',output):
-            with patch.object(sys,'argv',['waypure-alpm','installed-names']):
-                module.main()
+        with patch.object(module,'get_backend',return_value=backend), patch.object(sys,'stdout',output), patch.object(sys,'argv',['waypure-alpm','installed-names']):
+            module.main()
         self.assertEqual(output.getvalue(),'demo-waypure\n')
 
     def test_cli_installed_names_reuses_the_installed_snapshot(self):
@@ -379,16 +374,15 @@ class AlpmCase(unittest.TestCase):
 
     @unittest.skipUnless(NATIVE,'system pyalpm needed')
     def test_audit_sync_reads_native_official_repositories(self):
-        module=self.module()
+        self.module()
         config,database=self.native_config()
         from optionkit.repository import sync_versions
-        with patch.dict(os.environ,{'WAYPURE_ALPM_BACKEND':'native','WAYPURE_PACMAN_CONFIG':str(config)}):
-            with self.configuration_queries_only():
-                self.assertEqual(sync_versions(),{'demo':'2:1.0-1'})
+        with patch.dict(os.environ,{'WAYPURE_ALPM_BACKEND':'native','WAYPURE_PACMAN_CONFIG':str(config)}), self.configuration_queries_only():
+            self.assertEqual(sync_versions(),{'demo':'2:1.0-1'})
 
     @unittest.skipUnless(NATIVE, 'system pyalpm needed')
     def test_audit_installed_traversal_is_opt_in_and_reports_actual_provider_evidence(self):
-        module = self.module()
+        self.module()
         config, database = self.native_config()
         recipe = self.recipe('demo')
         metadata = recipe / '.SRCINFO'
@@ -452,10 +446,9 @@ class AlpmCase(unittest.TestCase):
         (recipe/'build-options.toml').write_text('[package]\narch = 123\n')
         from optionkit import repository
         output=io.StringIO()
-        with patch.dict(os.environ,{'WAYPURE_ALPM_BACKEND':'native','WAYPURE_PACMAN_CONFIG':str(config)}):
-            with patch.object(sys,'stdout',output):
-                with patch.object(sys,'argv',['waypure-audit','--repo',str(recipe.parent),'--metadata-only','--json']):
-                    self.assertEqual(repository.main(),1)
+        with patch.dict(os.environ,{'WAYPURE_ALPM_BACKEND':'native','WAYPURE_PACMAN_CONFIG':str(config)}), patch.object(sys,'stdout',output):
+            with patch.object(sys,'argv',['waypure-audit','--repo',str(recipe.parent),'--metadata-only','--json']):
+                self.assertEqual(repository.main(),1)
         row=json.loads(output.getvalue())['packages'][0]
         self.assertTrue(any(item['code']=='review.unavailable' and 'package.arch' in item['message']
                             for item in row['findings']))

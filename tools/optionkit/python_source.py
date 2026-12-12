@@ -7,11 +7,11 @@ backend hook requirements are always unknown to this static reader.
 
 import ast
 import configparser
+import re
+import tomllib
 from email import policy as email_policy
 from email.parser import Parser
 from pathlib import Path
-import re
-import tomllib
 
 from .core import catalogue, digest
 

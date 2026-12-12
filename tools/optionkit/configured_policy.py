@@ -1,8 +1,8 @@
 """Read existing configured evidence without configuring or executing a build."""
 
 import json
-from pathlib import Path
 import shlex
+from pathlib import Path
 
 from .analysis import read_observed
 from .core import dynamic, same

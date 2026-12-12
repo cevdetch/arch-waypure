@@ -1,14 +1,13 @@
 """Source-derived Autoconf defaults and their native configure behavior."""
 
-import os
 import json
-from pathlib import Path
+import os
 import re
 import shutil
 import subprocess
 import tempfile
 import unittest
-
+from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
 PLATFORM = '''v4l_default=no

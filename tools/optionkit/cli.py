@@ -1,30 +1,24 @@
 """Shared command-line workflow."""
 
 import argparse
-from functools import cmp_to_key
-from pathlib import Path
+import json
 import re
 import subprocess
-from .alpm import compare_versions
 import sys
+from functools import cmp_to_key
+from pathlib import Path
 
 from . import adapters
 from .adapters import language as language_source
+from .alpm import compare_versions
 from .analysis import Model, check, read_observed
 from .core import VERSION_LABEL, atomic_text, compare, load, record_catalogue, write_snapshot
 from .pkgbuild import read_array, scalar
-from .resolution import BACKENDS, backend_hint, inventory_path, root_path, source_path
 from .policies import intentions, load_config, project, selected_profiles
 from .render import render
-from .terminal import Terminal, add_color_argument
+from .resolution import BACKENDS, backend_hint, inventory_path, root_path, source_path
 from .runtime_policy import load_policy
-import json
-
-
-
-
-
-
+from .terminal import Terminal, add_color_argument
 
 
 def capture_current(root, config, args):
@@ -390,10 +384,12 @@ def parser_for(collector, qt):
 def collector_main(backend):
     if backend == 'qt6':
         import tarfile
+
         from . import qt6 as collector
         errors = (OSError, ValueError, tarfile.TarError)
     elif backend == 'ffmpeg':
         import subprocess
+
         from . import ffmpeg as collector
         errors = (OSError, ValueError, subprocess.SubprocessError)
     else:

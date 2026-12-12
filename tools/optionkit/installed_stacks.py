@@ -1,15 +1,21 @@
 """Read-only installed package and ELF stack diagnostics; no loader execution."""
-from collections import defaultdict,deque
+import argparse
+import json
+import os
+import stat
+import sys
+import time
+from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime,timezone
-from functools import lru_cache
+from datetime import UTC, datetime
 from fnmatch import fnmatchcase
-from pathlib import Path,PurePosixPath
-import argparse,json,os,stat,sys,time
-from .alpm import BackendError,BackendUnavailable,NativeBackend,get_backend
+from functools import cache, lru_cache
+from pathlib import Path, PurePosixPath
+
+from .alpm import BackendError, BackendUnavailable, NativeBackend, get_backend
 from .dependencies import split_dependency
 from .installed_policy import InstalledGraph
-from .stack_rules import FAMILIES,is_debug_path,library_matches,package_matches,path_matches
+from .stack_rules import FAMILIES, is_debug_path, library_matches, package_matches, path_matches
 
 
 def evidence(rule,kind,value,**extra):
@@ -20,7 +26,7 @@ def analyze(packages,*,objects=(),file_evidence=None):
     """Resolve installed providers once, then reverse BFS once per category."""
     graph=InstalledGraph(packages)
     reverse=defaultdict(list);unresolved=[];ambiguous=[];optional=[]
-    @lru_cache(maxsize=None)
+    @cache
     def providers(dependency):
         name,op,version=split_dependency(dependency)
         concrete=packages.get(name)
@@ -85,8 +91,8 @@ def analyze(packages,*,objects=(),file_evidence=None):
 def scan_files(packages,root,*,jobs=4):
     """Read only regular packaged files, with bounded batches and no symlink roots."""
     try:
-        from elftools.elf.elffile import ELFFile
         from elftools.common.exceptions import ELFError
+        from elftools.elf.elffile import ELFFile
     except ImportError as error:
         raise BackendUnavailable('ELF scans require python-pyelftools; use --metadata-only for package metadata') from error
     root=root.resolve()
@@ -138,7 +144,7 @@ def scan_files(packages,root,*,jobs=4):
     # executor.map is eager on supported Python3.11. Batches cap outstanding
     # futures instead of allocating one future for every installed file.
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        while batch:=[p for _,p in zip(range(256),paths)]:
+        while batch:=[p for _,p in zip(range(256),paths,strict=False)]:
             for obj,error,kind,found,names in pool.map(inspect,batch):
                 if obj:objects.append(obj);stats['regular_files']+=1
                 if error:errors.append(error)
@@ -162,7 +168,7 @@ def collect(*,metadata_only=False,jobs=4):
     packages={p.name:p for p in handle.get_localdb().pkgcache}
     objects,errors,stats,found=([],[],{'elf_files':0},{}) if metadata_only else scan_files(packages,Path(handle.root),jobs=jobs)
     result=analyze(packages,objects=objects,file_evidence=found)
-    result.update({'timestamp':datetime.now(timezone.utc).isoformat(),'mode':'metadata-only' if metadata_only else 'elf',
+    result.update({'timestamp':datetime.now(UTC).isoformat(),'mode':'metadata-only' if metadata_only else 'elf',
                    'root':handle.root,'database':handle.dbpath,'database_stable':before==database_stamp(handle),
                    'package_count':len(packages),'scan':stats,'inspection_errors':errors,
                    'elapsed_seconds':round(time.monotonic()-start,3)})

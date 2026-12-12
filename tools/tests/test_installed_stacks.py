@@ -1,12 +1,23 @@
 """Installed stack diagnostics must distinguish evidence from active backends."""
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
-import contextlib,importlib.util,io,json,os,shutil,subprocess,sys,tempfile,unittest
 from unittest.mock import patch
+
 TOOLS=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(TOOLS))
 from optionkit import installed_stacks as stacks
-from optionkit.stack_rules import library_matches,package_matches,path_matches
+from optionkit.stack_rules import library_matches, package_matches, path_matches
+
 
 def package(name,depends=(),provides=(),optdepends=(),files=(),version='1'):
     return SimpleNamespace(name=name,version=version,base=name,depends=depends,provides=provides,

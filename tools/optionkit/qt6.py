@@ -18,20 +18,19 @@ fresh configuration from the selected array, not stale FEATURE_* cache values.
 Unknown expressions remain unknown. No command edits a PKGBUILD or build tree.
 """
 
-from dataclasses import dataclass
 import difflib
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import re
 import shlex
 import sys
 import tarfile
 import tempfile
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
 
 from .literals import split_comment
-
 
 FORMAT = 1
 SKIP_DIRS = {".git", "3rdparty", "third_party", "tests", "examples", "doc", "build", "pkg"}
@@ -51,12 +50,7 @@ BUILD_NAMES = {
     "QT_QPA_DEFAULT_PLATFORM", "QT_QPA_PLATFORMS", "QT_QPA_PLATFORM",
     "QT_INTERNAL_AVOID_OVERRIDING_SYNCQT_CONFIG",
 }
-LINUX = {name: "OFF" for name in (
-    "WIN32", "WINRT", "APPLE", "MACOS", "MACOS_IOS", "IOS", "UIKIT", "TVOS",
-    "WATCHOS", "VISIONOS", "ANDROID", "WASM", "EMSCRIPTEN", "QNX", "INTEGRITY",
-    "VXWORKS", "HAIKU", "FREEBSD", "OPENBSD", "NETBSD", "BSD", "RTEMS", "rtems", "SOLARIS",
-    "OHOS", "HARMONYOS", "DARWIN", "MSVC", "MINGW", "CYGWIN",
-)} | {"LINUX": "ON", "UNIX": "ON", "CMAKE_SYSTEM_NAME": "Linux"}
+LINUX = dict.fromkeys(("WIN32", "WINRT", "APPLE", "MACOS", "MACOS_IOS", "IOS", "UIKIT", "TVOS", "WATCHOS", "VISIONOS", "ANDROID", "WASM", "EMSCRIPTEN", "QNX", "INTEGRITY", "VXWORKS", "HAIKU", "FREEBSD", "OPENBSD", "NETBSD", "BSD", "RTEMS", "rtems", "SOLARIS", "OHOS", "HARMONYOS", "DARWIN", "MSVC", "MINGW", "CYGWIN"), "OFF") | {"LINUX": "ON", "UNIX": "ON", "CMAKE_SYSTEM_NAME": "Linux"}
 
 
 def normal(name):
@@ -877,7 +871,7 @@ def render(data, selected, include_all=False, previous=None, entries_only=False,
              if not name.startswith("FEATURE_") and name not in data["options"]]
     if setup:
         print("\n  # Existing CMake setup")
-        for name, entry in setup:
+        for _name, entry in setup:
             print("  " + entry["raw"] + (" " + entry["comment"] if entry["comment"] else ""))
     if data["options"]:
         print("\n  # Build and library choices")
@@ -922,7 +916,7 @@ def render(data, selected, include_all=False, previous=None, entries_only=False,
                if name.startswith("FEATURE_") and name.removeprefix("FEATURE_") not in data["features"]]
     if unknown:
         print("\n  # Selected features absent from this source inventory: review before applying")
-        for name, entry in unknown:
+        for _name, entry in unknown:
             print("  " + entry["raw"] + (" " + entry["comment"] if entry["comment"] else ""))
     if not entries_only:
         print(")")

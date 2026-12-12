@@ -17,11 +17,10 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 
-from .alpm import BackendError, compare_versions, get_backend
+from .alpm import compare_versions, get_backend
 from .dependencies import split_dependency, version_satisfies
 from .freshness import newer_inputs, package_artifacts
 from .metadata import PackageInfo, SrcinfoError, parse_srcinfo_text
-
 
 _CACHE_VERSION = 1
 _MAKEPKG_VERSION: str | None = None
@@ -84,7 +83,7 @@ def parse_srcinfo(pkgdir: Path, cache: dict | None = None) -> PackageInfo:
     try:
         st = (pkgdir / "PKGBUILD").stat()
     except OSError as exc:
-        raise SrcinfoError(f"{pkgdir}: cannot stat PKGBUILD: {exc}")
+        raise SrcinfoError(f"{pkgdir}: cannot stat PKGBUILD: {exc}") from exc
     entry = cache["entries"].get(key)
     if (isinstance(entry, dict)
             and entry.get("mtime_ns") == st.st_mtime_ns
@@ -94,7 +93,7 @@ def parse_srcinfo(pkgdir: Path, cache: dict | None = None) -> PackageInfo:
     else:
         proc = subprocess.run(
             ["makepkg", "--printsrcinfo"], cwd=pkgdir,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            capture_output=True, text=True)
         if proc.returncode != 0:
             raise SrcinfoError(
                 f"{pkgdir}: makepkg --printsrcinfo failed: {proc.stderr.strip()}")

@@ -57,9 +57,7 @@ def discover(files, parser):
         template, style = None, "literal"
         if len(body) == 1 and len(params) in {2, 3, 5}:
             primitive, args = body[0]
-            if primitive == "option" and args == symbols and len(params) in {2, 3}:
-                template = (primitive, args)
-            elif primitive == "cmake_dependent_option" and len(params) == 5 and args == symbols:
+            if primitive == "option" and args == symbols and len(params) in {2, 3} or primitive == "cmake_dependent_option" and len(params) == 5 and args == symbols:
                 template = (primitive, args)
         if len(params) == 2 and len(body) == 6:
             local = body[1][1][0] if len(body[1][1]) == 2 else ""
@@ -100,7 +98,7 @@ def discover(files, parser):
                                       + [parse_prefix + suffix for suffix in ("_DEPS", "_UNPARSED_ARGUMENTS", "_KEYWORDS_MISSING_VALUES")])
         if template:
             quoted = next(quotation[1] for statement, quotation in
-                          zip(definition["body"], definition["body_quoted"]) if statement == template)
+                          zip(definition["body"], definition["body_quoted"], strict=False) if statement == template)
             result[name] = {**definition, "template": template, "quoted": quoted,
                             "style": style, "writes": writes, "evidence": sorted(evidence)}
     return result
@@ -117,7 +115,7 @@ def expand(definition, tokens):
     if definition["style"] == "optional-default":
         if len(values) < 2:
             return None
-        bindings = dict(zip(parameters, values))
+        bindings = dict(zip(parameters, values, strict=False))
         bindings[definition["default_variable"]] = values[2] if len(values) == 3 else "OFF"
     elif definition["style"] == "subsystem":
         if not values:
@@ -135,8 +133,8 @@ def expand(definition, tokens):
         # extra arguments, and their helper writes still happen.
         if len(values) < len(parameters):
             return None
-        bindings = dict(zip(parameters, values))
+        bindings = dict(zip(parameters, values, strict=False))
     expanded = [re.sub(r"\$\{(\w+)\}", lambda match: bindings.get(match[1], match[0]), value) for value in template]
-    uncertain |= any(not quote and (not value or ";" in value or "$" in value) for value, quote in zip(expanded, quoted))
+    uncertain |= any(not quote and (not value or ";" in value or "$" in value) for value, quote in zip(expanded, quoted, strict=False))
     writes = [re.sub(r"\$\{(\w+)\}", lambda match: bindings.get(match[1], match[0]), value) for value in definition["writes"]]
     return command, expanded, {"uncertain": uncertain, "writes": writes}

@@ -7,7 +7,6 @@ interface (capture/audit) instead of a separate dispatch shim.
 
 import importlib
 
-
 BACKENDS = {'cargo', 'python'}
 
 

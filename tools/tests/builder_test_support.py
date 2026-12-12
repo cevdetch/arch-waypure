@@ -5,13 +5,12 @@ import importlib.machinery
 import importlib.util
 import io
 import os
-from pathlib import Path
 import sys
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
-
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
@@ -24,6 +23,7 @@ loader.exec_module(builder)
 # Planning depth moved to optionkit.build_order; re-export through the
 # entrypoint module so existing tests cross one public interface.
 from optionkit import build_order as _bo
+
 for _name in ('build_provides_map', 'installed_version', 'local_dep_dirs', 'parse_srcinfo', 'Provider'):
     setattr(builder, _name, getattr(_bo, _name))
 

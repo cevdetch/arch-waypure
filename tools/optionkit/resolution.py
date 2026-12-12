@@ -7,8 +7,8 @@ No recipe execution; no catalogue loading beyond the receipt check in
 core.recorded_catalogue.
 """
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 from . import adapters
 from .core import recorded_catalogue

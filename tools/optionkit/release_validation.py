@@ -6,12 +6,9 @@ resolve dependencies. Local archives require explicit --install or --bootstrap-i
 
 import argparse
 import ast
-from datetime import datetime, timezone
 import hashlib
-from importlib.machinery import BYTECODE_SUFFIXES, EXTENSION_SUFFIXES
 import json
 import os
-from pathlib import Path, PurePosixPath
 import posixpath
 import pwd
 import re
@@ -21,8 +18,11 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from urllib.parse import urlsplit
 import uuid
+from datetime import UTC, datetime
+from importlib.machinery import BYTECODE_SUFFIXES, EXTENSION_SUFFIXES
+from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
 
 from .alpm import get_backend
 from .artifacts import audit_artifact, finish_decoder
@@ -34,7 +34,6 @@ from .metadata import SrcinfoError, entry_values, fields, package_fields, parse_
 from .pkgbuild import LiteralRecipe
 from .repository import recipe_arrays
 from .runtime_policy import load_policy
-
 
 RECEIPT = '.waypure-validation.json.log'
 UPDATE_ASSURANCE = 'update requested; native devtools update success is not independently verified'
@@ -211,9 +210,9 @@ def archive_metadata(path, *, include_files=False, include_pkgconfig=False, incl
         if path.name.endswith('.zst'):
             process = subprocess.Popen(['zstd', '--decompress', '--stdout', '--', str(path)],
                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-            archive = tarfile.open(fileobj=process.stdout, mode='r|')
+            archive = tarfile.open(fileobj=process.stdout, mode='r|')  # noqa: SIM115 -- process terminated in finally
         else:
-            archive = tarfile.open(path, mode='r|*')
+            archive = tarfile.open(path, mode='r|*')  # noqa: SIM115 -- closed via with archive below
         result, seen = {}, set()
         with archive:
             for item in archive:
@@ -475,9 +474,9 @@ def internal_pkgconfig_dependencies(lint, path):
                 environment = {'PATH': os.defpath, 'LC_ALL': 'C', 'PKG_CONFIG_LIBDIR': directory,
                                'PKG_CONFIG_PATH': ''}
 
-                def query(*arguments):
+                def query(*arguments, _env=environment):
                     return subprocess.run([executable, '--no-uninstalled', '--maximum-traverse-depth', '1', *arguments],
-                                          env=environment, capture_output=True, text=True, timeout=5)
+                                          env=_env, capture_output=True, text=True, timeout=5)
 
                 edges = {}
                 for consumer in consumers:
@@ -617,7 +616,7 @@ def plan(packages, *, repo, chroot, installs=(), bootstrap_installs=(), policy_p
     context = baseline(chroot, update_assurance=update_assurance)
     build_user = pwd.getpwuid(os.getuid()).pw_name
     rows = []
-    for directory, (info, base, warnings) in zip(packages, recipes):
+    for directory, (info, base, warnings) in zip(packages, recipes, strict=True):
         output = directory/('.waypure-validation-'+uuid.uuid4().hex+'.log')
         if builder == 'extra-x86_64-build':
             command = [builder, '-r', str(chroot.parent), '--', '-U', build_user]
@@ -715,8 +714,8 @@ def prepared_source_evidence(directory, policy):
     """Optional static language evidence; never run Cargo resolution or backends."""
     from . import adapters
     from .adapters import language as language_source
-    from .resolution import source_path
     from .policies import load_config
+    from .resolution import source_path
 
     try:
         source = source_path(directory, load_config(directory),
@@ -831,7 +830,7 @@ def validate(plan_data, runner=None):
                 raise ValueError(f'{path}: unexpected output pkgbase')
             seen.add(audit['pkgname'])
             architectures = pkginfo.get('arch', [])
-            expected_architectures = (set(value for values in row['output_architectures'].values() for value in values)
+            expected_architectures = ({value for values in row['output_architectures'].values() for value in values}
                                       if auxiliary_debug else row['output_architectures'][audit['pkgname']])
             if len(architectures) != 1 or architectures[0] not in expected_architectures:
                 raise ValueError(f'{path}: output architecture differs from .SRCINFO')
@@ -871,7 +870,7 @@ def validate(plan_data, runner=None):
             raise ValueError(f'{directory}: inputs changed during final validation')
         require_context_unchanged(plan_data, context)
         require_outputs_unchanged(output, built_outputs)
-        record = {**row, 'status': 'PASS', 'completed_at': datetime.now(timezone.utc).isoformat(),
+        record = {**row, 'status': 'PASS', 'completed_at': datetime.now(UTC).isoformat(),
                   'inputs': inputs, 'artifacts': artifacts, 'namcap': lint_results, 'build_log': str(build_log),
                   'warnings': warnings, 'source_evidence': source_evidence, 'baseline': context,
                   'baseline_before_build': baseline_before_build,

@@ -2,11 +2,10 @@
 
 import argparse
 import json
-from pathlib import Path
 import re
 import shlex
 import subprocess
-
+from pathlib import Path
 
 REPOSITORIES = ('cachyos-znver4', 'cachyos-core-znver4', 'cachyos-extra-znver4',
                 'cachyos', 'core', 'extra')

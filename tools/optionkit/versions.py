@@ -2,10 +2,10 @@
 
 import argparse
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
-from .alpm import BackendError, OFFICIAL_REPOSITORIES, get_backend, reset_backend
+from .alpm import OFFICIAL_REPOSITORIES, BackendError, get_backend, reset_backend
 from .freshness import is_package_archive
 from .terminal import Terminal, add_color_argument
 

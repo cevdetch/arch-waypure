@@ -1,17 +1,16 @@
 """Read official Arch packaging at immutable Git commits; never source recipes."""
 
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import re
 import shlex
 import subprocess
 import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
 
 from .core import atomic_text, text_diff, write_snapshot
 from .pkgbuild import LiteralRecipe, scalar
-
 
 FORMAT = "waypure-arch-1"
 COMMIT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
@@ -207,7 +206,7 @@ def _review_arch(root, pkgbase, release_version, offline, local):
     text = compare(baseline, current)
     atomic_text(delta, text)
     if not offline:
-        atomic_text(receipt, json.dumps({"snapshot": current["commit"] + ".json.log", "checked_at": datetime.now(timezone.utc).isoformat()}, indent=2) + "\n")
+        atomic_text(receipt, json.dumps({"snapshot": current["commit"] + ".json.log", "checked_at": datetime.now(UTC).isoformat()}, indent=2) + "\n")
     local_diff = root / "options/arch-vs-local.diff.log"
     differences = []
     for name in ("PKGBUILD", ".SRCINFO"):

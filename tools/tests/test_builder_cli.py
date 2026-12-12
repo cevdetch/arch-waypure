@@ -2,8 +2,10 @@
 
 import shutil
 import unittest
-from builder_test_support import BuilderCase
 from pathlib import Path
+
+from builder_test_support import BuilderCase
+
 
 def _repo(tmp_path, spec):
     for dirname, text in spec.items():
@@ -185,7 +187,6 @@ class BuilderCliCase(BuilderCase):
         wb = self.wb
         monkeypatch = self.monkeypatch
         tmp_path = self.root
-        capsys = self.capsys
         _repo(tmp_path, {'lib': 'pkgname=lib\npkgver=1.0\npkgrel=1\n', 'app': 'pkgname=app\npkgver=1.0\npkgrel=1\ndepends=lib\n'})
         versions = {}
         _patch_wb(monkeypatch, wb, versions)

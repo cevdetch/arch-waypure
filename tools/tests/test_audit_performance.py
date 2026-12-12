@@ -1,13 +1,13 @@
 """Bound repeated audit work without machine-dependent timing assertions."""
 
 import contextlib
-from collections import Counter
 import io
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from collections import Counter
+from pathlib import Path
 from unittest.mock import patch
 
 TOOLS = Path(__file__).resolve().parents[1]
@@ -36,10 +36,9 @@ class AuditPerformanceCase(unittest.TestCase):
 
     def audit(self):
         output = io.StringIO()
-        with patch.object(repository, 'sync_versions', return_value={}):
-            with patch.object(sys, 'argv', ['waypure-audit', '--repo', str(self.root), '--metadata-only', '--json']):
-                with contextlib.redirect_stdout(output):
-                    result = repository.main()
+        with patch.object(repository, 'sync_versions', return_value={}), patch.object(sys, 'argv', ['waypure-audit', '--repo', str(self.root), '--metadata-only', '--json']):
+            with contextlib.redirect_stdout(output):
+                result = repository.main()
         return result, json.loads(output.getvalue())
 
     def test_each_metadata_input_is_read_once_per_command(self):

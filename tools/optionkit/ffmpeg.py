@@ -24,14 +24,13 @@ import fnmatch
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shlex
 import subprocess
 import tempfile
+from pathlib import Path
 
 from .literals import split_comment
-
 
 FORMAT = 1
 OPTION = re.compile(r"^\s+(--[A-Za-z0-9]\S*)(?:\s+(.*))?$")

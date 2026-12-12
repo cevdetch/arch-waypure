@@ -1,9 +1,11 @@
 """Builder perf coverage migrated from ~/.local/share/waypure-build/tests."""
 
+import json
 import shutil
 import unittest
+
 from builder_test_support import BuilderCase
-import json
+
 
 def _pkgbuild_text(name='dummy-waypure', ver='1.0', rel='1'):
     return f'pkgname={name}\npkgver={ver}\npkgrel={rel}\npkgdesc="d"\narch=("x86_64")\nurl="https://example.com"\nlicense=("MIT")\ndepends=(glibc)\nprovides=(dummy)\nsource=()\nsha256sums=()\npackage() {{ :; }}\n'

@@ -1,9 +1,9 @@
 """Native build logs and signatures must not be mistaken for package archives."""
 
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 

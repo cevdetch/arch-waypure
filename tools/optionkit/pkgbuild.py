@@ -1,14 +1,13 @@
 """Read literal packaging option arrays without evaluating shell code."""
 
-from dataclasses import dataclass, field
-from functools import cached_property
-from pathlib import Path
 import re
 import shlex
 import shutil
+from dataclasses import dataclass, field
+from functools import cached_property
+from pathlib import Path
 
 from .literals import Bindings, split_comment, words
-
 
 ARRAYS = {"meson": "_meson_options", "cmake": "_cmake_options",
           "qt6": "_cmake_options", "ffmpeg": "_make_options", "autoconf": "_configure_options"}

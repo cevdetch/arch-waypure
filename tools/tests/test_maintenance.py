@@ -4,14 +4,13 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tarfile
 import tempfile
-import unittest
 import textwrap
-
+import unittest
+from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
 

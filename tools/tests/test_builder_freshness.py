@@ -1,10 +1,11 @@
 """Builder freshness coverage migrated from ~/.local/share/waypure-build/tests."""
 
 import shutil
-import unittest
-from builder_test_support import BuilderCase
 from pathlib import Path
+
+from builder_test_support import BuilderCase
 from optionkit import build_order as _bo
+
 
 def _info(wb, dirname, version='1.0-1', names=None, Deps=()):
     d = Path('/repo') / dirname
@@ -57,7 +58,6 @@ class BuilderFreshnessCase(BuilderCase):
     def test_missing_package_is_dirty(self):
         wb = self.wb
         monkeypatch = self.monkeypatch
-        tmp_path = self.root
         _patch_run(monkeypatch, wb)
         self.assertEqual(wb.dirty_reason(_info(wb, 'a')), 'a not installed')
 

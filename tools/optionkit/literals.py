@@ -1,8 +1,7 @@
 """A bounded reader for declarative Bash metadata; never evaluate shell code."""
 
-from collections import Counter
 import re
-
+from collections import Counter
 
 NAME = r"[A-Za-z_][A-Za-z0-9_]*"
 REFERENCE = re.compile(r"\$(?:\{(" + NAME + r")\}|(" + NAME + r"))")
@@ -73,9 +72,7 @@ def words(text, lookup=lambda name: None):
             word.append(value)
             started = True
             index = match.end() - 1
-        elif character == "`" or quote is None and character in ";&|<>()*?[]~":
-            return None
-        elif quote is None and character == "{" and re.match(r"\{[^}]*?(?:,|\.\.)[^}]*\}", text[index:]):
+        elif character == "`" or quote is None and character in ";&|<>()*?[]~" or quote is None and character == "{" and re.match(r"\{[^}]*?(?:,|\.\.)[^}]*\}", text[index:]):
             return None
         elif quote is None and character.isspace():
             if started:
@@ -166,7 +163,7 @@ class Bindings:
                 raw = array
             else:
                 raw = text[match.end():end]
-            parsed = words(raw, lambda name: self.get(name, position))
+            parsed = words(raw, lambda name, _pos=position: self.get(name, _pos))
             if parsed is None or array is None and (len(parsed) != 1 or raw[:1].isspace()):
                 break
             if array is None and match[2] == "=" and self.unique(match[1]):

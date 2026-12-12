@@ -5,10 +5,9 @@ import difflib
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import tempfile
-
+from pathlib import Path
 
 FORMAT = "waypure-options-1"
 VERSION_LABEL = r'[A-Za-z0-9][A-Za-z0-9._!+~-]*'

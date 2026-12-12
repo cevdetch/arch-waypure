@@ -1,11 +1,10 @@
 """Bounded source rules for Autoconf defaults; no shell or M4 evaluation."""
 
-from dataclasses import dataclass
 import fnmatch
 import re
+from dataclasses import dataclass
 
 from .literals import NAME, SPECIAL, words
-
 
 ASSIGN = re.compile(r"^(" + NAME + r")(\+?=)(.*)$", re.DOTALL)
 REFERENCES = re.compile(r"\$(?:\{(" + NAME + r")\}|(" + NAME + r"))")

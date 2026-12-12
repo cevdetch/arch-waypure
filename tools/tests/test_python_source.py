@@ -1,14 +1,14 @@
 """Python metadata is evidence, never permission to execute a project."""
 
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from optionkit.runtime_policy import load_policy
 from optionkit import python_source
+from optionkit.runtime_policy import load_policy
 
 
 class PythonSourceCase(unittest.TestCase):
@@ -198,6 +198,7 @@ x11 = ["xcffib"]
 
     def test_fallback_retains_requirement_but_reports_parser_and_marker_limits(self):
         from unittest.mock import patch
+
         from optionkit import python_source
         self.write('pyproject.toml', '[project]\nname = "demo"\nversion = "1"\ndependencies = ["xcffib; sys_platform == \'linux\'"]\n')
         with patch.object(python_source, 'Requirement', None):

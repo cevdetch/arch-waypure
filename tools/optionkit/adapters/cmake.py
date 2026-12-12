@@ -2,9 +2,9 @@
 
 import re
 
+from .. import qt6 as qt
 from ..core import catalogue, digest, option
 from ..deprecations import cmake_messages, evidence
-from .. import qt6 as qt
 from . import cmake_wrappers
 
 

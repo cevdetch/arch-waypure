@@ -1,29 +1,29 @@
 """Read-only repository audit, using shared option and build metadata helpers."""
 
 import argparse
-from functools import cmp_to_key
 import json
-from pathlib import Path
 import re
 import subprocess
+from functools import cmp_to_key
+from pathlib import Path
 
 from . import adapters, arch
 from .adapters import language as language_source
-from .alpm import BackendUnavailable, OFFICIAL_REPOSITORIES, compare_versions, get_backend, reset_backend
+from .alpm import OFFICIAL_REPOSITORIES, BackendUnavailable, compare_versions, get_backend, reset_backend
 from .analysis import check
 from .artifacts import audit_artifact
-from .resolution import backend_hint, inventory_path, source_path
-from .core import digest, load
 from .configured_policy import audit_build
+from .core import digest, load
 from .dependencies import bare_name
 from .freshness import newer_inputs, package_artifacts
 from .installed_policy import InstalledGraph
+from .linting import run_namcap
+from .literals import array_body, words
 from .local_policy import LocalGraph
 from .metadata import SrcinfoError, entry_values, fields, find_pkgbuild_dirs, parse_srcinfo_text
-from .literals import array_body, words
-from .linting import run_namcap
 from .pkgbuild import LiteralRecipe, read_array
 from .policies import intentions, load_config, selected_profiles
+from .resolution import backend_hint, inventory_path, source_path
 from .runtime_policy import load_policy
 from .terminal import Terminal, add_color_argument
 
@@ -49,7 +49,7 @@ def recipe_arrays(recipe):
             newline = text.find("\n", closing)
             tail = text[closing:] if newline < 0 else text[closing:newline]
             if words(tail) == []:
-                values = words(array, lambda reference: bindings.get(reference, match.start()))
+                values = words(array, lambda reference, _match=match: bindings.get(reference, _match.start()))
         certain = (values is not None and match.start() < bindings.scope_limit and not match['indent']
                    and match['operation'] == "=" and bindings.unique(name))
         declarations.setdefault(name, []).append((values, certain))
@@ -100,7 +100,7 @@ def audit_language(root, config, version, policy, row, finding, build):
 
 def audit_package(root, policy, infos, sync, graph, recipe, artifacts=False, metadata_only=False, namcap=False, installed=None, build=None):
     row = {"package": root.name, "version": "unknown", "status": "PASS",
-           "checks": {name: "SKIP" for name in ("recipe", "options", "arch", "artifacts", "namcap", "installed", "build", "source")},
+           "checks": dict.fromkeys(("recipe", "options", "arch", "artifacts", "namcap", "installed", "build", "source"), "SKIP"),
            "findings": [], "artifacts": []}
 
     def finding(severity, code, message):

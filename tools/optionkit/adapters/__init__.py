@@ -1,9 +1,9 @@
 """Build-system-specific option collectors."""
 
-from pathlib import Path
 import re
-from ..core import VERSION_LABEL
+from pathlib import Path
 
+from ..core import VERSION_LABEL
 
 SOURCE_MARKERS = ("meson.build", "CMakeLists.txt", "configure.ac", "configure.in", "configure",
                   "Cargo.toml", "pyproject.toml", "setup.cfg", "setup.py")

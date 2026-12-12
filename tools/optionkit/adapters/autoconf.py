@@ -5,8 +5,8 @@ import re
 import subprocess
 import tempfile
 
-from ..core import catalogue, digest, option
 from ..autoconf_defaults import PLATFORM, Reader, evaluate, option_variables, slice_program
+from ..core import catalogue, digest, option
 from ..deprecations import evidence
 from ..pkgbuild import parse_flag
 
