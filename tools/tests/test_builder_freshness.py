@@ -4,6 +4,7 @@ import shutil
 import unittest
 from builder_test_support import BuilderCase
 from pathlib import Path
+from optionkit import build_order as _bo
 
 def _info(wb, dirname, version='1.0-1', names=None, Deps=()):
     d = Path('/repo') / dirname
@@ -34,24 +35,24 @@ def _patch_run(monkeypatch, wb, pacman=None, vercmp=None):
 class BuilderFreshnessCase(BuilderCase):
 
     def test_new_archive_from_another_version_cannot_make_current_recipe_fresh(self):
-        self.monkeypatch.setattr(self.wb, 'installed_version', lambda name: '1.0-1')
-        self.monkeypatch.setattr(self.wb, 'compare_versions', lambda a, b: 0)
+        self.monkeypatch.setattr(_bo, 'installed_version', lambda name: '1.0-1')
+        self.monkeypatch.setattr(_bo, 'compare_versions', lambda a, b: 0)
         package = self.root/'demo'
         package.mkdir()
         (package/'PKGBUILD').write_text('pkgver=1.0\n')
         (package/'demo-0.9-1-x86_64.pkg.tar.zst').write_text('old release')
         info = self.wb.PackageInfo(dir=package, pkgnames=['demo'], version='1.0-1')
-        self.assertIsNotNone(self.wb.dirty_reason(info))
+        self.assertIsNotNone(_bo.dirty_reason(info))
 
     def test_split_package_needs_a_current_archive_for_every_output(self):
-        self.monkeypatch.setattr(self.wb, 'installed_version', lambda name: '1.0-1')
-        self.monkeypatch.setattr(self.wb, 'compare_versions', lambda a, b: 0)
+        self.monkeypatch.setattr(_bo, 'installed_version', lambda name: '1.0-1')
+        self.monkeypatch.setattr(_bo, 'compare_versions', lambda a, b: 0)
         package = self.root/'demo'
         package.mkdir()
         (package/'PKGBUILD').write_text('pkgver=1.0\n')
         (package/'demo-1.0-1-x86_64.pkg.tar.zst').write_text('main split')
         info = self.wb.PackageInfo(dir=package, pkgnames=['demo', 'demo-libs'], version='1.0-1')
-        self.assertIsNotNone(self.wb.dirty_reason(info))
+        self.assertIsNotNone(_bo.dirty_reason(info))
 
     def test_missing_package_is_dirty(self):
         wb = self.wb

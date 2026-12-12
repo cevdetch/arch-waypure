@@ -21,6 +21,12 @@ builder = importlib.util.module_from_spec(spec)
 sys.modules[loader.name] = builder
 loader.exec_module(builder)
 
+# Planning depth moved to optionkit.build_order; re-export through the
+# entrypoint module so existing tests cross one public interface.
+from optionkit import build_order as _bo
+for _name in ('build_provides_map', 'installed_version', 'local_dep_dirs', 'parse_srcinfo', 'Provider'):
+    setattr(builder, _name, getattr(_bo, _name))
+
 
 class Patches:
     def __init__(self, case):
@@ -63,5 +69,6 @@ class BuilderCase(unittest.TestCase):
         from optionkit.alpm import reset_backend
         reset_backend()
         self.addCleanup(reset_backend)
-        self.monkeypatch.setattr(builder, '_MAKEPKG_VERSION', None)
+        from optionkit.build_order import reset_makepkg_version
+        reset_makepkg_version()
         self.capsys = Captures(self)
