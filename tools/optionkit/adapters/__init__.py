@@ -53,7 +53,7 @@ def capture(source, backend=None, version=None):
         from .autoconf import capture as collect
         result = collect(source)
     elif backend in {'cargo', 'python'}:
-        from ..language_source import capture
+        from .language import capture
         result = capture(source, backend)
     else:
         raise ValueError(f"unsupported backend: {backend}")

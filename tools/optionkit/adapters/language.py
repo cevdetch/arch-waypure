@@ -1,4 +1,9 @@
-"""Typed language metadata stays separate from native configure flag arrays."""
+"""Typed language metadata (Cargo/Python) collectors.
+
+dispatch lives here because adapters.capture already routes by backend;
+callers import cargo_source/python_source through this module's small
+interface (capture/audit) instead of a separate dispatch shim.
+"""
 
 import importlib
 
@@ -9,7 +14,7 @@ BACKENDS = {'cargo', 'python'}
 def module(backend):
     if backend not in BACKENDS:
         raise ValueError(f'{backend}: source-check supports Cargo and Python')
-    return importlib.import_module('.' + backend + '_source', __package__)
+    return importlib.import_module('.' + backend + '_source', 'optionkit')
 
 
 def capture(source, backend):

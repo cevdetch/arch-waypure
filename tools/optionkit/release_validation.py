@@ -690,9 +690,22 @@ def native(command, directory, environment, *, capture=False, logfile=None):
     return result.stdout if capture else None
 
 
-def check_generated_metadata(row, environment):
+class SubprocessRunner:
+    """Production runner adapter at the validation seam.
+
+    Gates call runner(command, directory, environment, capture=..., logfile=...);
+    tests inject a fake with the same interface so each gate is exercisable
+    without a chroot or real subprocesses.
+    """
+
+    def __call__(self, command, directory, environment, *, capture=False, logfile=None):
+        return native(command, directory, environment, capture=capture, logfile=logfile)
+
+
+def check_generated_metadata(row, environment, runner=None):
+    runner = runner or SubprocessRunner()
     directory = Path(row['directory'])
-    actual = native(row['metadata_command'], directory, environment, capture=True)
+    actual = runner(row['metadata_command'], directory, environment, capture=True)
     recorded = (directory/'.SRCINFO').read_text()
     if fields(actual) != fields(recorded) or package_fields(actual) != package_fields(recorded):
         raise ValueError(f'{directory}: generated recipe metadata differs from .SRCINFO; regenerate before validation')
@@ -700,8 +713,9 @@ def check_generated_metadata(row, environment):
 
 def prepared_source_evidence(directory, policy):
     """Optional static language evidence; never run Cargo resolution or backends."""
-    from . import adapters, language_source
-    from .cli import source_path
+    from . import adapters
+    from .adapters import language as language_source
+    from .resolution import source_path
     from .policies import load_config
 
     try:
@@ -720,8 +734,20 @@ def prepared_source_evidence(directory, policy):
     return evidence, [item['message'] for item in evidence['findings'] if item['severity'] == 'warning']
 
 
-def validate(plan_data):
-    """Execute the plan; commit one atomic success receipt only after every gate."""
+
+def preflight_tools(plan_data):
+    """Gate: every executable the plan needs is present on PATH."""
+    preflight_tools(plan_data)
+
+
+def validate(plan_data, runner=None):
+    """Execute the plan; commit one atomic success receipt only after every gate.
+
+    runner is the command-execution adapter at the seam (default:
+    SubprocessRunner wrapping native()). Each gate is a pure function of
+    (row, policy, runner) so tests inject a fake runner.
+    """
+    runner = runner or SubprocessRunner()
     for row in plan_data['packages']:
         Path(row['receipt']).unlink(missing_ok=True)
     require_normal_user()
@@ -747,11 +773,11 @@ def validate(plan_data):
         warnings = list(row['warnings']) + source_warnings
         lint_results = [run_namcap(directory/'PKGBUILD')]
         require_clean(lint_results[0]['findings'], 'recipe namcap')
-        check_generated_metadata(row, environment)
+        check_generated_metadata(row, environment, runner)
         # devtools' build defaults contain --skipinteg. Verify explicitly using
         # the same SRCDEST before accepting that build; do not pass skip flags.
-        native(row['source_command'], directory, environment, capture=True)
-        check_generated_metadata(row, environment)
+        runner(row['source_command'], directory, environment, capture=True)
+        check_generated_metadata(row, environment, runner)
         inputs = snapshot(directory)
         for name, expected in row['inputs'].items():
             if inputs.get(name) != expected:
@@ -763,8 +789,8 @@ def validate(plan_data):
         update_evidence = {}
         if 'update_command' in row:
             update_log = output/'baseline-update.log'
-            native(row['update_command'], directory, environment, logfile=update_log)
-            target_text = native(row['target_command'], directory, environment, capture=True)
+            runner(row['update_command'], directory, environment, logfile=update_log)
+            target_text = runner(row['target_command'], directory, environment, capture=True)
             target = dict(re.findall(r'(?m)^\s*-(march|mtune)=\s+(\S+)', target_text))
             if set(target) != {'march', 'mtune'} or 'native' in target.values():
                 raise ValueError('native compiler target did not resolve to an explicit CPU')
@@ -772,13 +798,13 @@ def validate(plan_data):
             context = baseline(Path(plan_data['chroot']), update_assurance=plan_data['update_assurance'])
             update_evidence = {'update_log': str(update_log), 'compiler_native_target': target}
         build_log = output/'build.log'
-        native(row['build_command'], directory, environment, logfile=build_log)
+        runner(row['build_command'], directory, environment, logfile=build_log)
         built_outputs = output_inventory(output)
         if plan_data['builder'] == 'extra-x86_64-build':
             # Only archbuild's privileged native invocation may transition the
             # pristine baseline. Snapshot before any host recipe evaluation.
             context = baseline(Path(plan_data['chroot']), update_assurance=plan_data['update_assurance'])
-        check_generated_metadata(row, environment)
+        check_generated_metadata(row, environment, runner)
         require_outputs_unchanged(output, built_outputs)
         if snapshot(directory) != inputs:
             raise ValueError(f'{directory}: recipe/source inputs changed during build')
