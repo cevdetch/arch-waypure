@@ -14,6 +14,29 @@ SPECIAL = {"_", "RANDOM", "SRANDOM", "SECONDS", "EPOCHSECONDS", "EPOCHREALTIME",
            "GROUPS", "HISTCMD", "PIPESTATUS", "SHELLOPTS"}
 
 
+def split_comment(line):
+    """Find a Bash comment without mistaking quoted/escaped/in-word # for one.
+
+    Returns (code, comment) where code is rstripped and comment is the raw
+    text from '#' onward ('' when absent). Callers that need a trimmed
+    comment should strip it themselves; this is the single home for the rule.
+    """
+    quote, escaped = None, False
+    for index, character in enumerate(line):
+        if escaped:
+            escaped = False
+        elif character == "\\" and quote != "'":
+            escaped = True
+        elif quote:
+            if character == quote:
+                quote = None
+        elif character in "\"'":
+            quote = character
+        elif character == "#" and (index == 0 or line[index - 1].isspace()):
+            return line[:index].rstrip(), line[index:]
+    return line.rstrip(), ""
+
+
 def words(text, lookup=lambda name: None):
     """Read literal words and simple references, preserving Bash quote rules."""
     result, word = [], []

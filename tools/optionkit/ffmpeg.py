@@ -30,6 +30,8 @@ import shlex
 import subprocess
 import tempfile
 
+from .literals import split_comment
+
 
 FORMAT = 1
 OPTION = re.compile(r"^\s+(--[A-Za-z0-9]\S*)(?:\s+(.*))?$")
@@ -173,14 +175,9 @@ def package_root(directory=None):
     return directory.parent if directory.name == "src" else directory
 
 
-def resolve_inventory(value):
-    path = Path(value).expanduser()
-    if path.exists() or value.endswith((".json", ".json.log")) or "/" in value:
-        return path
-    directory = package_root() / "options"
-    ignored = directory / f"{value}.json.log"
-    legacy = directory / f"{value}.json"
-    return legacy if legacy.exists() and not ignored.exists() else ignored
+def resolve_inventory(value, root=None):
+    from .resolution import inventory_path as _resolve
+    return _resolve(value, root or package_root())
 
 
 def write_snapshot(data, output, allow_identical=False):
@@ -324,7 +321,7 @@ def render(data, previous=None, include_all=True, selected=None, entries_only=Fa
             for line in note["leading"]:
                 if line.removeprefix("#").strip().removesuffix(":") not in headings:
                     print(f"  {line}")
-        if note and note["comment"] is not None:
+        if note and note["comment"]:
             comment = note["comment"]
         else:
             description = form["description"]
@@ -384,23 +381,6 @@ def array_body(pkgbuild):
     return match[1]
 
 
-def split_comment(line):
-    """Find a Bash comment without mistaking quoted/escaped/in-word # for one."""
-    quote = None
-    escaped = False
-    for index, character in enumerate(line):
-        if escaped:
-            escaped = False
-        elif character == "\\" and quote != "'":
-            escaped = True
-        elif quote:
-            if character == quote:
-                quote = None
-        elif character in "\"'":
-            quote = character
-        elif character == "#" and (index == 0 or line[index - 1].isspace()):
-            return line[:index], line[index:].rstrip()
-    return line, None
 
 
 def selected_flags(pkgbuild):

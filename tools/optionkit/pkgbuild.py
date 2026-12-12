@@ -7,7 +7,7 @@ import re
 import shlex
 import shutil
 
-from .literals import Bindings, words
+from .literals import Bindings, split_comment, words
 
 
 ARRAYS = {"meson": "_meson_options", "cmake": "_cmake_options",
@@ -32,21 +32,6 @@ def comment_groups(comment):
     return []
 
 
-def split_comment(line):
-    quote, escaped = None, False
-    for index, character in enumerate(line):
-        if escaped:
-            escaped = False
-        elif character == "\\" and quote != "'":
-            escaped = True
-        elif quote:
-            if character == quote:
-                quote = None
-        elif character in "\"'":
-            quote = character
-        elif character == "#" and (index == 0 or line[index - 1].isspace()):
-            return line[:index].rstrip(), line[index:]
-    return line.rstrip(), ""
 
 
 class LiteralRecipe:

@@ -30,6 +30,8 @@ import sys
 import tarfile
 import tempfile
 
+from .literals import split_comment
+
 
 FORMAT = 1
 SKIP_DIRS = {".git", "3rdparty", "third_party", "tests", "examples", "doc", "build", "pkg"}
@@ -552,21 +554,6 @@ class Model:
         return Proof(branch.value, tuple(dict.fromkeys(test.why + branch.why)))
 
 
-def split_comment(line):
-    quote, escaped = None, False
-    for index, character in enumerate(line):
-        if escaped:
-            escaped = False
-        elif character == "\\" and quote != "'":
-            escaped = True
-        elif quote:
-            if character == quote:
-                quote = None
-        elif character in "\"'":
-            quote = character
-        elif character == "#" and (index == 0 or line[index - 1].isspace()):
-            return line[:index], line[index:].rstrip()
-    return line, ""
 
 
 class Selection(dict):
@@ -629,9 +616,9 @@ def selected_options(path):
             target = options if active else options.inactive
             if active and name in options:
                 raise ValueError(f"duplicate CMake setting: {name}")
-            target[name] = {"value": value, "comment": comment, "raw": code.strip()}
+            target[name] = {"value": value, "comment": comment.rstrip(), "raw": code.strip()}
         elif active:
-            options.setup.append(code.strip() + (" " + comment if comment else ""))
+            options.setup.append(code.strip() + (" " + comment.rstrip() if comment.strip() else ""))
     return options
 
 
@@ -697,11 +684,9 @@ def package_root(directory=None):
     return directory.parent if directory.name == "src" else directory
 
 
-def inventory_path(value):
-    path = Path(value).expanduser()
-    if path.exists() or "/" in value or value.endswith((".json", ".json.log")):
-        return path
-    return package_root() / "options" / (value + ".json.log")
+def inventory_path(value, root=None):
+    from .resolution import inventory_path as _resolve
+    return _resolve(value, root or package_root())
 
 
 def write_snapshot(data, output):
@@ -1039,3 +1024,39 @@ def explain(data, feature, selected, cache):
                     proof = model.expression(definition["fields"][key])
                     state = "unknown" if proof.value is None else "true" if proof.value else "false"
                     print(f"  Observed {key}: {state}; {proof_text(proof)}")
+
+
+class QtStateAdapter:
+    """Qt feature-state adapter for generic analysis.
+
+    Wraps Model behind the small interface generic analysis needs:
+    state(feature) -> (value, reasons, origin) and definition checks.
+    Keeps QT_FEATURE_ naming and Expression/Proof internals in qt6.
+    """
+
+    def __init__(self, data, selected, ignore=None):
+        self.model = Model(data["adapter_data"], selected, ignore=ignore)
+
+    def state(self, name):
+        """name is FEATURE_<x>; returns (value_str|None, reasons, origin)."""
+        feature = name.removeprefix("FEATURE_")
+        result = self.model.feature(feature)
+        value = None if result.value is None else "ON" if result.value else "OFF"
+        return value, result.why
+
+    def definition_violation(self, name, value):
+        """Return ('ignore'|'violates', detail) for check(), or (None, None)."""
+        feature = name.removeprefix("FEATURE_")
+        definition = self.model.definition(feature)
+        if not definition:
+            return None, None
+        emit = self.model.expression(definition["fields"].get("EMIT_IF"))
+        condition = self.model.expression(definition["fields"].get("CONDITION"))
+        if emit.value is False:
+            return "ignore", "Qt ignores this option because EMIT_IF is false"
+        if value is True and condition.value is False:
+            return "violates", "; ".join(condition.why)
+        return None, None
+
+    def cache_value(self, key):
+        return self.model.cache.get(key)
