@@ -3,7 +3,7 @@
 
 _pkgname=libglvnd
 pkgname=${_pkgname}-waypure
-pkgver=1.7.0
+pkgver=1.7.1
 pkgrel=1
 pkgdesc="The GL Vendor-Neutral Dispatch library"
 arch=('x86_64')
@@ -22,7 +22,7 @@ source=(
   'license-from-upstream'
 )
 sha256sums=(
-  '2b6e15b06aafb4c0b6e2348124808cbd9b291c647299eaaba2e3202f51ff2f3d'
+  '35e2829c5ade9191a27b11eb152c61ea7886fbb7b6ea76e46a88dd9dcc32b34a'
   'c1b5df2985891204e17c2da0cd21e7017283311e2f1912937c201d1f981fffe1'
 )
 
