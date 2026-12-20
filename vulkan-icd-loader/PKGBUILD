@@ -3,7 +3,7 @@
 
 _pkgname=vulkan-icd-loader
 pkgname=${_pkgname}-waypure
-pkgver=1.4.363.0
+pkgver=1.4.370.0
 pkgrel=1
 pkgdesc="Vulkan Installable Client Driver (ICD) Loader"
 arch=('x86_64')
@@ -19,7 +19,7 @@ provides=("${_pkgname}=${pkgver}" 'libvulkan.so')
 conflicts=("${_pkgname}")
 replaces=("${_pkgname}")
 source=("${url}/archive/refs/tags/vulkan-sdk-${pkgver}.tar.gz")
-sha256sums=('941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7')
+sha256sums=('9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3')
 
 build() {
   local _cmake_options=(

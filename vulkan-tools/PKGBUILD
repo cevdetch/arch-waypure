@@ -3,7 +3,7 @@
 
 _pkgname=vulkan-tools
 pkgname=${_pkgname}-waypure
-pkgver=1.4.363.0
+pkgver=1.4.370.0
 pkgrel=1
 pkgdesc="Vulkan tools and utilities"
 arch=('x86_64')
@@ -21,7 +21,7 @@ provides=("${_pkgname}=${pkgver}")
 conflicts=("${_pkgname}")
 replaces=("${_pkgname}")
 source=("${url}/archive/refs/tags/vulkan-sdk-${pkgver}.tar.gz")
-sha256sums=('6cbeb83294434e636a0c78760f1a6dfe3e50c1bab0cffa154603ce73e70508f1')
+sha256sums=('1fd217d1a7adc4dd224840bd4c606bd8d8423771ce98f7d6288baba2419fccc7')
 
 build() {
   local _cmake_options=(

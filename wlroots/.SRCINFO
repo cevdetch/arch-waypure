@@ -1,6 +1,6 @@
 pkgbase = wlroots0.20-waypure
 	pkgdesc = Modular Wayland compositor library without X
-	pkgver = 0.20.2
+	pkgver = 0.20.3
 	pkgrel = 1
 	url = https://gitlab.freedesktop.org/wlroots/wlroots
 	arch = x86_64
@@ -24,11 +24,13 @@ pkgbase = wlroots0.20-waypure
 	depends = vulkan-icd-loader
 	depends = wayland
 	depends = wayland-protocols>=1.47
-	provides = wlroots0.20=0.20.2
+	provides = wlroots0.20=0.20.3
 	provides = libwlroots-0.20.so
 	conflicts = wlroots0.20
 	replaces = wlroots0.20
-	source = https://gitlab.freedesktop.org/wlroots/wlroots/-/releases/0.20.2/downloads/wlroots-0.20.2.tar.gz
-	sha256sums = 80c567d2ed4efb2cfa6b077f22c7a710d9c78ba4e185a75e8694001114af0733
+	source = https://gitlab.freedesktop.org/wlroots/wlroots/-/releases/0.20.3/downloads/wlroots-0.20.3.tar.gz
+	source = 0001-Handle-new-libinput-switch-enum.patch
+	sha256sums = 461111b1642392c274d09b661147ed53e71e557c096ff63c9ff1ee1831b9fb62
+	sha256sums = fba616c3b18380311fc79e2e35aef74834659b2a2ee27605af4449d9746cd5e1
 
 pkgname = wlroots0.20-waypure

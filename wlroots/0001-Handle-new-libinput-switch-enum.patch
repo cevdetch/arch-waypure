@@ -1,0 +1,12 @@
+--- a/wlroots-0.20.3/backend/libinput/switch.c	2026-12-20 23:59:53.123737211 +0100
++++ b/wlroots-0.20.3/backend/libinput/switch.c	2026-12-20 23:59:53.124423650 +0100
+@@ -37,6 +37,9 @@
+ 		*out = WLR_SWITCH_TYPE_KEYPAD_SLIDE;
+ 		return true;
+ #endif
++	default:
++		// Unknown switch types have no wlr equivalent; leave unmapped.
++		return false;
+ 	}
+ 	return false;
+ }

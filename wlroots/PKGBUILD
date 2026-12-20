@@ -4,7 +4,7 @@
 _pkgname=wlroots
 _pkgabi=0.20
 pkgname=${_pkgname}${_pkgabi}-waypure
-pkgver=0.20.2
+pkgver=0.20.3
 pkgrel=1
 pkgdesc="Modular Wayland compositor library without X"
 arch=('x86_64')
@@ -15,8 +15,14 @@ makedepends=('glslang' 'hwdata' 'meson' 'systemd' 'vulkan-headers')
 provides=("${_pkgname}${_pkgabi}=${pkgver}" "libwlroots-${_pkgabi}.so")
 conflicts=("${_pkgname}${_pkgabi}")
 replaces=("${_pkgname}${_pkgabi}")
-source=("${url}/-/releases/${pkgver}/downloads/${_pkgname}-${pkgver}.tar.gz")
-sha256sums=('80c567d2ed4efb2cfa6b077f22c7a710d9c78ba4e185a75e8694001114af0733')
+source=("${url}/-/releases/${pkgver}/downloads/${_pkgname}-${pkgver}.tar.gz"
+        '0001-Handle-new-libinput-switch-enum.patch')
+sha256sums=('461111b1642392c274d09b661147ed53e71e557c096ff63c9ff1ee1831b9fb62'
+            'fba616c3b18380311fc79e2e35aef74834659b2a2ee27605af4449d9746cd5e1')
+
+prepare() {
+  patch -Np1 -i "${srcdir}/0001-Handle-new-libinput-switch-enum.patch"
+}
 
 build() {
   local _meson_options=(
