@@ -8,7 +8,7 @@ pkgname=(
   gtk-update-icon-cache-waypure
 )
 pkgver=4.24.2
-pkgrel=1
+pkgrel=2
 epoch=1
 pkgdesc="GObject-based multi-platform GUI toolkit"
 arch=('x86_64')
@@ -51,15 +51,13 @@ depends=(
 )
 makedepends=(
   docbook-xsl
-  # gi-docgen # documentation
   glib2-devel
-  # gobject-introspection # introspection
+  gobject-introspection # introspection
   hicolor-icon-theme
   libdrm
-  # libsysprof-capture # sysprof
   meson
   python-docutils
-  # python-gobject # introspection
+  python-gobject # introspection
   sassc
   shaderc # vulkan
   vulkan-headers # vulkan
@@ -109,8 +107,6 @@ build() {
     -Df16c=enabled
     -Daccesskit=disabled
     -Dandroid-runtime=disabled # LINUX
-
-    -Dintrospection=disabled # -introspection
 
     -Ddocumentation=false # -ARCH
     -Dscreenshots=false
