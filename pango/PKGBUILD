@@ -4,14 +4,14 @@
 _pkgname=pango
 pkgname=${_pkgname}-waypure
 pkgver=1.59.0
-pkgrel=1
+pkgrel=2
 epoch=1
 pkgdesc="A library for layout and rendering of text"
 arch=('x86_64')
 url="https://gitlab.gnome.org/GNOME/pango"
 license=('LGPL-2.1-or-later')
 depends=('cairo' 'freetype2' 'fribidi' 'fontconfig' 'glib2' 'glibc' 'harfbuzz')
-makedepends=('glib2-devel' 'meson')
+makedepends=('glib2-devel' 'gobject-introspection' 'meson')
 provides=("${_pkgname}=${epoch}:${pkgver}" 'libpango-1.0.so' 'libpangocairo-1.0.so' 'libpangoft2-1.0.so')
 conflicts=("${_pkgname}")
 replaces=("${_pkgname}")
@@ -22,7 +22,6 @@ build() {
   local _meson_options=(
     -Ddocumentation=false
     -Dman-pages=false
-    -Dintrospection=disabled
     -Dbuild-testsuite=false
     -Dbuild-examples=false
     -Dfontconfig=enabled
