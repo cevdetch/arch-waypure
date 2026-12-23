@@ -105,8 +105,10 @@ pkgbase = ffmpeg-waypure
 	source = https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n9.1.tar.gz
 	source = 0001-Add-av_stream_get_first_dts-for-Chromium.patch
 	source = 0001-ffmpeg-6.1-opencl-parallel-gmake-fix.patch
+	source = 0002-ffmpeg-vulkan-portability-subset-guard.patch
 	sha256sums = 0ac7c9b9806b58eda00a528dcba316a2f33d291d949438900efa811d04b051bd
 	sha256sums = f865d677f8ad39c79dde69186629cb6468c2b289c4156dbb8dec8e68b0131b40
 	sha256sums = be5133af2c1afcb91751fab248110441ffe4987edd5dd346cb2c2c01e0c47e10
+	sha256sums = b145aa364a9e511fdb5d6f799c505cde179818ca6f0a4538c6f9661922fd6831
 
 pkgname = ffmpeg-waypure

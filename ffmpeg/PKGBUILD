@@ -119,16 +119,19 @@ source=(
   "${url}/archive/refs/tags/n${pkgver}.tar.gz"
   '0001-Add-av_stream_get_first_dts-for-Chromium.patch' # ARCH
   '0001-ffmpeg-6.1-opencl-parallel-gmake-fix.patch' # GENTOO
+  '0002-ffmpeg-vulkan-portability-subset-guard.patch' # WAYPURE: guard removed vulkan header macro
 )
 sha256sums=('0ac7c9b9806b58eda00a528dcba316a2f33d291d949438900efa811d04b051bd'
             'f865d677f8ad39c79dde69186629cb6468c2b289c4156dbb8dec8e68b0131b40'
-            'be5133af2c1afcb91751fab248110441ffe4987edd5dd346cb2c2c01e0c47e10')
+            'be5133af2c1afcb91751fab248110441ffe4987edd5dd346cb2c2c01e0c47e10'
+            'b145aa364a9e511fdb5d6f799c505cde179818ca6f0a4538c6f9661922fd6831')
 
 prepare() {
   cd "FFmpeg-n${pkgver}"
 
   patch -Np1 -i ../0001-Add-av_stream_get_first_dts-for-Chromium.patch
   patch -Np1 -i ../0001-ffmpeg-6.1-opencl-parallel-gmake-fix.patch
+  patch -Np1 -i ../0002-ffmpeg-vulkan-portability-subset-guard.patch
 }
 
 build() {
